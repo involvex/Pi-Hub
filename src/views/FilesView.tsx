@@ -56,13 +56,15 @@ export function FilesView() {
 
   useEffect(() => {
     if (!network?.origin) return;
-    fetch(`/api/qr?text=${encodeURIComponent(network.origin)}`)
+    fetch(
+      `/api/qr?text=${encodeURIComponent(network.httpsOrigin || network.origin)}`,
+    )
       .then((r) => r.json())
       .then((d: { dataUrl?: string }) => {
         if (d.dataUrl) setQrUrl(d.dataUrl);
       })
       .catch(() => {});
-  }, [network?.origin]);
+  }, [network?.httpsOrigin, network?.origin]);
 
   if (!state || !network) return null;
 
@@ -559,7 +561,7 @@ export function FilesView() {
               <div className="mt-5 h-44 w-44 rounded-xl bg-[var(--surface-elevated)]" />
             )}
             <p className="mt-4 font-mono text-xs text-[var(--fg-muted)] break-all">
-              {network.origin}
+              {network.httpsOrigin || network.origin}
             </p>
           </div>
         </div>

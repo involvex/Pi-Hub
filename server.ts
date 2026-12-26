@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express, { type Request, type Response } from "express";
 import http from "http";
+import https from "https";
 import fs from "fs";
 import fsp from "fs/promises";
 import path from "path";
@@ -12,6 +13,7 @@ import { createServer as createViteServer } from "vite";
 import { WebSocketServer, WebSocket } from "ws";
 import multer from "multer";
 import QRCode from "qrcode";
+import { ensureHttpsCerts, listLanIPv4 } from "./httpsCerts.ts";
 import type {
   ArdItem,
   FileEntry,
@@ -30,8 +32,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
+const HTTPS_PORT = Number(process.env.HTTPS_PORT || 3443);
 const DATA_DIR = path.resolve(__dirname, "data");
 const STATE_FILE = path.join(DATA_DIR, "pihub-state.json");
+const CERT_DIR = path.join(DATA_DIR, "certs");
 const MEDIA_ROOT = path.resolve(__dirname, "pi-media");
 
 const HERO_IMG = "/src/assets/images/hero_cinema_backdrop_1798259229412.jpg";
@@ -577,32 +581,58 @@ function parseSafeExternalUrl(rawUrl: string): URL | null {
 }
 
 function getLocalNetworkInfo(req: Request) {
-  const ifaces = os.networkInterfaces();
-  const addresses: string[] = [];
-  for (const list of Object.values(ifaces)) {
-    if (!list) continue;
-    for (const addr of list) {
-      if (addr.family === "IPv4" && !addr.internal) {
-        addresses.push(addr.address);
-      }
-    }
-  }
+  const addresses = listLanIPv4();
   const forwardedProto = (req.headers["x-forwarded-proto"] as string) || "http";
   const host =
     (req.headers["x-forwarded-host"] as string) ||
     req.headers.host ||
     `localhost:${PORT}`;
   const origin = `${forwardedProto}://${host}`;
+  const primaryIp = addresses[0] || "raspberrypi.local";
   return {
     hostname: os.hostname(),
     lanIps: addresses,
-    primaryIp: addresses[0] || "raspberrypi.local",
+    primaryIp,
     origin,
+    httpsOrigin: `https://${primaryIp}:${HTTPS_PORT}`,
     port: PORT,
+    httpsPort: HTTPS_PORT,
     platform: `${os.platform()} ${os.arch()}`,
     mediaRootLabel: state.shareConfig.sftpRoot || "/srv/pi-hub/media",
     sshFingerprint: "SHA256:pIHub9xK4mN2vQ8rL7cT5dW1zB6yF3sA0jE8gH4uP2o",
   };
+}
+
+function isYouTubeHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return (
+    host === "youtu.be" ||
+    host === "youtube.com" ||
+    host.endsWith(".youtube.com") ||
+    host === "youtube-nocookie.com" ||
+    host.endsWith(".youtube-nocookie.com")
+  );
+}
+
+function htmlToPlainSummary(html: string): string {
+  const plainText = html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*$/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 600);
+
+  if (
+    /ytBootstrapConfig|ytcfg\.set|window\.ytplayer|CLIENT_CANARY_STATE/i.test(
+      plainText,
+    )
+  ) {
+    return "This page cannot be previewed inside Pi-Hub. Open it in a standalone window.";
+  }
+  return plainText;
 }
 
 function extractYouTubeId(input: string): string | null {
@@ -788,7 +818,19 @@ async function startServer() {
   app.use(express.json({ limit: "2mb" }));
 
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server, path: "/ws/remote" });
+  const remoteSockets = new WebSocketServer({ noServer: true });
+
+  function attachRemoteUpgrade(target: http.Server | https.Server) {
+    target.on("upgrade", (req, socket, head) => {
+      const pathname = new URL(req.url || "/", "http://localhost").pathname;
+      if (pathname !== "/ws/remote") return;
+      remoteSockets.handleUpgrade(req, socket, head, (ws) => {
+        remoteSockets.emit("connection", ws, req);
+      });
+    });
+  }
+
+  attachRemoteUpgrade(server);
 
   const clients = new Set<WsClientMeta>();
   const sessionStates = new Map<string, PlaybackState>();
@@ -838,7 +880,7 @@ async function startServer() {
     }
   }
 
-  wss.on("connection", (ws, req) => {
+  remoteSockets.on("connection", (ws, req) => {
     const parsedUrl = new URL(
       req.url || "/ws/remote",
       `http://localhost:${PORT}`,
@@ -1729,9 +1771,28 @@ async function startServer() {
         title: host,
         drmProtected: true,
         embedAllowed: false,
+        youtubeId: null,
         blockedRequests: [],
         videos: [],
         summary: `${host} uses DRM protection and blocks embedded browser frames. Open it in a standalone kiosk window for full hardware-accelerated playback.`,
+      });
+      return;
+    }
+
+    if (isYouTubeHostname(host)) {
+      const youtubeId = extractYouTubeId(parsed.toString());
+      res.json({
+        url: parsed.toString(),
+        hostname: host,
+        title: youtubeId ? `YouTube Video (${youtubeId})` : "YouTube",
+        drmProtected: false,
+        embedAllowed: Boolean(youtubeId),
+        youtubeId,
+        blockedRequests: [],
+        videos: [],
+        summary: youtubeId
+          ? "Playing this YouTube video in the embedded IFrame player."
+          : "Paste a YouTube video link, or open the YouTube tab to play from the saved queue.",
       });
       return;
     }
@@ -1807,23 +1868,16 @@ async function startServer() {
         }
       }
 
-      const plainText = html
-        .replace(/<script[\s\S]*?<\/script>/gi, " ")
-        .replace(/<style[\s\S]*?<\/style>/gi, " ")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 600);
-
       res.json({
         url: parsed.toString(),
         hostname: host,
         title: pageTitle,
         drmProtected: false,
         embedAllowed: !frameBlocked,
+        youtubeId: null,
         blockedRequests,
         videos,
-        summary: plainText,
+        summary: htmlToPlainSummary(html),
       });
     } catch {
       res.json({
@@ -1832,6 +1886,7 @@ async function startServer() {
         title: host,
         drmProtected: false,
         embedAllowed: false,
+        youtubeId: null,
         blockedRequests: [],
         videos: [],
         summary:
@@ -2037,8 +2092,31 @@ async function startServer() {
   }
 
   server.listen(PORT, "0.0.0.0", () => {
-    console.log(`Pi-Hub server listening on http://localhost:${PORT}`);
+    console.log(`Pi-Hub HTTP  http://localhost:${PORT}`);
+    for (const ip of listLanIPv4()) {
+      console.log(`Pi-Hub LAN   http://${ip}:${PORT}`);
+    }
   });
+
+  try {
+    const certs = await ensureHttpsCerts(CERT_DIR);
+    const httpsServer = https.createServer(
+      { key: certs.key, cert: certs.cert },
+      app,
+    );
+    attachRemoteUpgrade(httpsServer);
+    httpsServer.listen(HTTPS_PORT, "0.0.0.0", () => {
+      console.log(`Pi-Hub HTTPS https://localhost:${HTTPS_PORT}`);
+      for (const ip of listLanIPv4()) {
+        console.log(`Pi-Hub PWA   https://${ip}:${HTTPS_PORT}`);
+      }
+      console.log(
+        "Accept the self-signed certificate warning once, then install Pi-Hub from the browser menu.",
+      );
+    });
+  } catch (err) {
+    console.error("Pi-Hub HTTPS failed to start:", err);
+  }
 }
 
 startServer().catch((err) => {

@@ -26,7 +26,9 @@ export interface NetworkInfo {
   lanIps: string[];
   primaryIp: string;
   origin: string;
+  httpsOrigin: string;
   port: number;
+  httpsPort: number;
   platform: string;
   mediaRootLabel: string;
   sshFingerprint: string;
@@ -256,7 +258,10 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   const postToYouTube = useCallback((func: string, args: unknown[] = []) => {
     const win = youtubeIframeRef.current?.contentWindow;
     if (!win) return;
-    win.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+    win.postMessage(
+      JSON.stringify({ event: "command", func, args }),
+      "https://www.youtube-nocookie.com",
+    );
   }, []);
 
   const pushWsState = useCallback(

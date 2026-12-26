@@ -18,6 +18,7 @@ import {
 import { usePiHub } from "../context/PiHubContext";
 import { formatDuration } from "../utils/format";
 import { SafeImage } from "./SafeImage";
+import { YouTubePlayer } from "./YouTubePlayer";
 import {
   AudioEqualizerPanel,
   EQ_BANDS,
@@ -77,7 +78,6 @@ export function MediaPlayerOverlay() {
     updatePlaybackClock,
     isPluginEnabled,
     videoRef,
-    youtubeIframeRef,
   } = usePiHub();
 
   const [sleepMenuOpen, setSleepMenuOpen] = useState(false);
@@ -255,9 +255,6 @@ export function MediaPlayerOverlay() {
   const handleResetEq = () => {
     setEqState({ enabled: true, preset: "flat", gains: [0, 0, 0, 0, 0] });
   };
-  const youtubeSrc = isYouTube
-    ? `https://www.youtube-nocookie.com/embed/${media.youtubeId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&start=${Math.floor(playback.currentTime || 0)}`
-    : "";
 
   const sleepRemainingMin = playback.sleepTimerEndsAt
     ? Math.max(0, Math.ceil((playback.sleepTimerEndsAt - nowTick) / 60000))
@@ -413,14 +410,13 @@ export function MediaPlayerOverlay() {
                   : "max-w-5xl aspect-video rounded-2xl border border-white/10"
               }`}
             >
-              {isYouTube ? (
-                <iframe
-                  ref={youtubeIframeRef}
-                  src={youtubeSrc}
+              {isYouTube && media.youtubeId ? (
+                <YouTubePlayer
+                  videoId={media.youtubeId}
                   title={media.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  className="h-full w-full border-0"
+                  autoplay
+                  startSeconds={Math.floor(playback.currentTime || 0)}
+                  attachControls
                 />
               ) : media.mediaType === "audio" ? (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-6 bg-gradient-to-b from-[#161922] to-[#0a0b0e] p-6">

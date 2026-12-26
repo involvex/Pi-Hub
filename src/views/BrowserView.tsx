@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { BrowserTab } from "../types/pihub";
 import { usePiHub } from "../context/PiHubContext";
+import { YouTubePlayer } from "../components/YouTubePlayer";
 
 interface PreviewResult {
   url: string;
@@ -22,6 +23,7 @@ interface PreviewResult {
   title: string;
   drmProtected: boolean;
   embedAllowed: boolean;
+  youtubeId: string | null;
   blockedRequests: string[];
   videos: string[];
   summary: string;
@@ -35,6 +37,7 @@ export function BrowserView() {
     removeBookmark,
     playMedia,
     notify,
+    playerExpanded,
   } = usePiHub();
   const [tabs, setTabs] = useState<BrowserTab[]>([
     {
@@ -402,6 +405,22 @@ export function BrowserView() {
                         </span>
                       </button>
                     ))}
+                  </div>
+                </div>
+              ) : preview.youtubeId ? (
+                <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-black">
+                  <div className="aspect-video w-full">
+                    {playerExpanded ? (
+                      <div className="flex h-full items-center justify-center text-sm text-white/70">
+                        Playing in theater mode
+                      </div>
+                    ) : (
+                      <YouTubePlayer
+                        videoId={preview.youtubeId}
+                        title={preview.title}
+                        attachControls
+                      />
+                    )}
                   </div>
                 </div>
               ) : preview.embedAllowed ? (

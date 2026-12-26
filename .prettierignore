@@ -22,9 +22,9 @@ coverage
 .idea
 
 # Lock Files
-package-lock.json
 yarn.lock
 pnpm-lock.yaml
+bun.lock
 bun.lockb
 
 # Minified & Generated Files

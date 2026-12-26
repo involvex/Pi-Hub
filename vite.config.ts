@@ -3,12 +3,66 @@ import react from "@vitejs/plugin-react";
 import fs from "fs";
 import path from "path";
 import { defineConfig } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      VitePWA({
+        registerType: "autoUpdate",
+        injectRegister: "auto",
+        includeAssets: ["icons/apple-touch-icon.png"],
+        manifest: {
+          name: "Pi-Hub",
+          short_name: "Pi-Hub",
+          description:
+            "Raspberry Pi media center with YouTube, ARD, library, and remote control.",
+          theme_color: "#0a0b0e",
+          background_color: "#0a0b0e",
+          display: "standalone",
+          start_url: "/",
+          scope: "/",
+          icons: [
+            {
+              src: "/icons/icon-192.png",
+              sizes: "192x192",
+              type: "image/png",
+            },
+            {
+              src: "/icons/icon-512.png",
+              sizes: "512x512",
+              type: "image/png",
+            },
+            {
+              src: "/icons/icon-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "maskable",
+            },
+          ],
+        },
+        workbox: {
+          navigateFallback: "/index.html",
+          navigateFallbackDenylist: [/^\/api\//, /^\/ws\//],
+          globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,webmanifest}"],
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.pathname.startsWith("/api/"),
+              handler: "NetworkOnly",
+            },
+            {
+              urlPattern: ({ url }) =>
+                url.hostname.includes("youtube.com") ||
+                url.hostname.includes("youtube-nocookie.com") ||
+                url.hostname.includes("ytimg.com") ||
+                url.hostname.includes("googlevideo.com"),
+              handler: "NetworkOnly",
+            },
+          ],
+        },
+      }),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

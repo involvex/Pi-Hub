@@ -37,9 +37,9 @@ export function RemoteView() {
   const [qrUrl, setQrUrl] = useState("");
   const [ytInput, setYtInput] = useState("");
 
-  const remoteUrl = network
-    ? `${network.origin}/remote?session=${encodeURIComponent(sessionCode)}`
-    : `${window.location.origin}/remote?session=${encodeURIComponent(sessionCode)}`;
+  const remoteBase =
+    network?.httpsOrigin || network?.origin || window.location.origin;
+  const remoteUrl = `${remoteBase}/remote?session=${encodeURIComponent(sessionCode)}`;
 
   useEffect(() => {
     if (isStandaloneRemote) return;

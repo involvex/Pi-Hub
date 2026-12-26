@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Maximize2, Play, Plus, Trash2 } from "lucide-react";
 import { usePiHub } from "../context/PiHubContext";
 import { SafeImage } from "../components/SafeImage";
+import { YouTubePlayer } from "../components/YouTubePlayer";
 import { extractYouTubeIdClient, formatDuration } from "../utils/format";
 
 export function YouTubeView() {
@@ -11,6 +12,7 @@ export function YouTubeView() {
     addToYouTubeQueue,
     removeFromYouTubeQueue,
     notify,
+    playerExpanded,
   } = usePiHub();
   const [urlInput, setUrlInput] = useState("");
   const [titleInput, setTitleInput] = useState("");
@@ -48,7 +50,7 @@ export function YouTubeView() {
             YouTube
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Privacy-enhanced embeds with reduced tracking and instant theater
+            Full YouTube IFrame player with privacy-enhanced embeds and theater
             playback.
           </p>
         </div>
@@ -89,14 +91,17 @@ export function YouTubeView() {
       {/* Active Embedded Player */}
       <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
         <div className="aspect-video w-full bg-black">
-          <iframe
-            key={activeId}
-            src={`https://www.youtube-nocookie.com/embed/${activeId}?rel=0&modestbranding=1`}
-            title={activeItem?.title || "YouTube Embed"}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-            className="h-full w-full border-0"
-          />
+          {playerExpanded ? (
+            <div className="flex h-full items-center justify-center text-sm text-white/70">
+              Playing in theater mode
+            </div>
+          ) : (
+            <YouTubePlayer
+              videoId={activeId}
+              title={activeItem?.title || "YouTube video"}
+              attachControls
+            />
+          )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 p-4 md:p-5">
           <div className="min-w-0">
