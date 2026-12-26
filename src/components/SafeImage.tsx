@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Film } from 'lucide-react';
+import { useState } from "react";
+import { Film } from "lucide-react";
 
 interface SafeImageProps {
   src?: string;
@@ -8,7 +8,12 @@ interface SafeImageProps {
   fallbackTitle?: string;
 }
 
-export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImageProps) {
+export function SafeImage({
+  src,
+  alt,
+  className = "",
+  fallbackTitle,
+}: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   Database,
@@ -14,11 +14,15 @@ import {
   Trash2,
   Upload,
   Video,
-} from 'lucide-react';
-import type { FolderSummary, MediaItem, OfflineMediaRecord } from '../types/pihub';
-import { usePiHub } from '../context/PiHubContext';
-import { SafeImage } from '../components/SafeImage';
-import { formatBytes } from '../utils/format';
+} from "lucide-react";
+import type {
+  FolderSummary,
+  MediaItem,
+  OfflineMediaRecord,
+} from "../types/pihub";
+import { usePiHub } from "../context/PiHubContext";
+import { SafeImage } from "../components/SafeImage";
+import { formatBytes } from "../utils/format";
 import {
   deleteOfflineRecord,
   getBrowserStorageEstimate,
@@ -26,23 +30,23 @@ import {
   listOfflineRecords,
   saveFileToOfflineVault,
   updateOfflineRecord,
-} from '../utils/offlineStorage';
+} from "../utils/offlineStorage";
 
-const OFFLINE_CACHE_NAME = 'pihub-offline-media-v1';
+const OFFLINE_CACHE_NAME = "pihub-offline-media-v1";
 
 interface UnifiedMediaEntry {
   key: string;
-  origin: 'vault' | 'device';
+  origin: "vault" | "device";
   id: string;
   title: string;
   folder: string;
-  mediaType: 'video' | 'audio';
+  mediaType: "video" | "audio";
   sizeBytes: number;
   url: string;
   relativePath?: string;
   coverUrl?: string;
   serverItem?: MediaItem;
-  offlineMeta?: Omit<OfflineMediaRecord, 'blob'>;
+  offlineMeta?: Omit<OfflineMediaRecord, "blob">;
 }
 
 export function LibraryView() {
@@ -50,26 +54,35 @@ export function LibraryView() {
   const [serverItems, setServerItems] = useState<MediaItem[]>([]);
   const [folders, setFolders] = useState<FolderSummary[]>([]);
   const [vaultBytes, setVaultBytes] = useState(0);
-  const [deviceItems, setDeviceItems] = useState<Array<Omit<OfflineMediaRecord, 'blob'>>>([]);
-  const [storageEstimate, setStorageEstimate] = useState<{ usage: number; quota: number } | null>(null);
+  const [deviceItems, setDeviceItems] = useState<
+    Array<Omit<OfflineMediaRecord, "blob">>
+  >([]);
+  const [storageEstimate, setStorageEstimate] = useState<{
+    usage: number;
+    quota: number;
+  } | null>(null);
   const [cachedUrls, setCachedUrls] = useState<Set<string>>(new Set());
 
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [uploadTarget, setUploadTarget] = useState<'vault' | 'device'>('vault');
-  const [uploadFolder, setUploadFolder] = useState('Movies');
+  const [uploadTarget, setUploadTarget] = useState<"vault" | "device">("vault");
+  const [uploadFolder, setUploadFolder] = useState("Movies");
 
-  const [originFilter, setOriginFilter] = useState<'all' | 'vault' | 'device'>('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'video' | 'audio'>('all');
-  const [folderFilter, setFolderFilter] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'name' | 'size' | 'folder'>('name');
+  const [originFilter, setOriginFilter] = useState<"all" | "vault" | "device">(
+    "all",
+  );
+  const [typeFilter, setTypeFilter] = useState<"all" | "video" | "audio">(
+    "all",
+  );
+  const [folderFilter, setFolderFilter] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"name" | "size" | "folder">("name");
 
   const [showNewFolder, setShowNewFolder] = useState(false);
-  const [newFolderName, setNewFolderName] = useState('');
+  const [newFolderName, setNewFolderName] = useState("");
   const [movingKey, setMovingKey] = useState<string | null>(null);
   const [renamingKey, setRenamingKey] = useState<string | null>(null);
-  const [renameDraft, setRenameDraft] = useState('');
+  const [renameDraft, setRenameDraft] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const activeBlobUrlRef = useRef<string | null>(null);
@@ -78,13 +91,19 @@ export function LibraryView() {
     setLoading(true);
     try {
       const [libRes, idbList, est] = await Promise.all([
-        fetch('/api/media/library').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("/api/media/library")
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
         listOfflineRecords().catch(() => []),
         getBrowserStorageEstimate().catch(() => null),
       ]);
 
       if (libRes) {
-        const data = libRes as { items?: MediaItem[]; folders?: FolderSummary[]; vaultBytes?: number };
+        const data = libRes as {
+          items?: MediaItem[];
+          folders?: FolderSummary[];
+          vaultBytes?: number;
+        };
         setServerItems(data.items ?? []);
         setFolders(data.folders ?? []);
         setVaultBytes(data.vaultBytes ?? 0);
@@ -92,7 +111,7 @@ export function LibraryView() {
       setDeviceItems(idbList);
       setStorageEstimate(est);
 
-      if ('caches' in window) {
+      if ("caches" in window) {
         const cache = await caches.open(OFFLINE_CACHE_NAME);
         const keys = await cache.keys();
         setCachedUrls(new Set(keys.map((k) => new URL(k.url).pathname)));
@@ -112,7 +131,13 @@ export function LibraryView() {
   }, [loadAll]);
 
   const folderNames = useMemo(() => {
-    const names = new Set<string>(['Movies', 'Series', 'Music', 'ARD Offline', 'Downloads']);
+    const names = new Set<string>([
+      "Movies",
+      "Series",
+      "Music",
+      "ARD Offline",
+      "Downloads",
+    ]);
     folders.forEach((f) => names.add(f.name));
     deviceItems.forEach((d) => {
       if (d.folder) names.add(d.folder);
@@ -123,11 +148,11 @@ export function LibraryView() {
   const unifiedEntries = useMemo<UnifiedMediaEntry[]>(() => {
     const list: UnifiedMediaEntry[] = [];
     for (const item of serverItems) {
-      const rel = item.relativePath || '';
-      const folder = rel.includes('/') ? rel.split('/')[0] : 'Root';
+      const rel = item.relativePath || "";
+      const folder = rel.includes("/") ? rel.split("/")[0] : "Root";
       list.push({
         key: `vault:${item.id}`,
-        origin: 'vault',
+        origin: "vault",
         id: item.id,
         title: item.title,
         folder,
@@ -142,13 +167,13 @@ export function LibraryView() {
     for (const rec of deviceItems) {
       list.push({
         key: `device:${rec.id}`,
-        origin: 'device',
+        origin: "device",
         id: rec.id,
         title: rec.title,
-        folder: rec.folder || 'Movies',
+        folder: rec.folder || "Movies",
         mediaType: rec.mediaType,
         sizeBytes: rec.sizeBytes,
-        url: '',
+        url: "",
         offlineMeta: rec,
       });
     }
@@ -158,78 +183,107 @@ export function LibraryView() {
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const out = unifiedEntries.filter((entry) => {
-      if (originFilter !== 'all' && entry.origin !== originFilter) return false;
-      if (typeFilter !== 'all' && entry.mediaType !== typeFilter) return false;
-      if (folderFilter !== 'ALL' && entry.folder !== folderFilter) return false;
-      if (q && !entry.title.toLowerCase().includes(q) && !entry.folder.toLowerCase().includes(q)) {
+      if (originFilter !== "all" && entry.origin !== originFilter) return false;
+      if (typeFilter !== "all" && entry.mediaType !== typeFilter) return false;
+      if (folderFilter !== "ALL" && entry.folder !== folderFilter) return false;
+      if (
+        q &&
+        !entry.title.toLowerCase().includes(q) &&
+        !entry.folder.toLowerCase().includes(q)
+      ) {
         return false;
       }
       return true;
     });
     out.sort((a, b) => {
-      if (sortBy === 'size') return b.sizeBytes - a.sizeBytes;
-      if (sortBy === 'folder') return a.folder.localeCompare(b.folder) || a.title.localeCompare(b.title);
+      if (sortBy === "size") return b.sizeBytes - a.sizeBytes;
+      if (sortBy === "folder")
+        return (
+          a.folder.localeCompare(b.folder) || a.title.localeCompare(b.title)
+        );
       return a.title.localeCompare(b.title);
     });
     return out;
-  }, [unifiedEntries, originFilter, typeFilter, folderFilter, searchQuery, sortBy]);
+  }, [
+    unifiedEntries,
+    originFilter,
+    typeFilter,
+    folderFilter,
+    searchQuery,
+    sortBy,
+  ]);
 
   const handleUpload = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     setUploading(true);
     try {
       const files = Array.from(fileList);
-      if (uploadTarget === 'device') {
+      if (uploadTarget === "device") {
         for (const file of files) {
           await saveFileToOfflineVault(file, uploadFolder);
         }
-        notify(`Saved ${files.length} file(s) to browser offline storage.`, 'success');
+        notify(
+          `Saved ${files.length} file(s) to browser offline storage.`,
+          "success",
+        );
       } else {
         const formData = new FormData();
-        files.forEach((f) => formData.append('files', f));
-        const res = await fetch(`/api/files/upload?dir=${encodeURIComponent(uploadFolder)}`, {
-          method: 'POST',
-          body: formData,
-        });
-        const data = (await res.json()) as { uploaded?: Array<{ name: string }>; error?: string };
+        files.forEach((f) => formData.append("files", f));
+        const res = await fetch(
+          `/api/files/upload?dir=${encodeURIComponent(uploadFolder)}`,
+          {
+            method: "POST",
+            body: formData,
+          },
+        );
+        const data = (await res.json()) as {
+          uploaded?: Array<{ name: string }>;
+          error?: string;
+        };
         if (!res.ok) {
-          notify(data.error || 'Upload failed.', 'error');
+          notify(data.error || "Upload failed.", "error");
         } else {
-          notify(`Stored ${data.uploaded?.length || files.length} file(s) in /${uploadFolder}.`, 'success');
+          notify(
+            `Stored ${data.uploaded?.length || files.length} file(s) in /${uploadFolder}.`,
+            "success",
+          );
         }
       }
       await loadAll();
     } catch {
-      notify('Could not save media files.', 'error');
+      notify("Could not save media files.", "error");
     } finally {
       setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
   const handlePlayEntry = async (entry: UnifiedMediaEntry) => {
-    if (entry.origin === 'device') {
+    if (entry.origin === "device") {
       const blobUrl = await getOfflineBlobUrl(entry.id);
       if (!blobUrl) {
-        notify('Offline video file could not be loaded.', 'error');
+        notify("Offline video file could not be loaded.", "error");
         return;
       }
-      if (activeBlobUrlRef.current) URL.revokeObjectURL(activeBlobUrlRef.current);
+      if (activeBlobUrlRef.current)
+        URL.revokeObjectURL(activeBlobUrlRef.current);
       activeBlobUrlRef.current = blobUrl;
-      await updateOfflineRecord(entry.id, { lastPlayedAt: new Date().toISOString() });
+      await updateOfflineRecord(entry.id, {
+        lastPlayedAt: new Date().toISOString(),
+      });
       playMedia(
         {
           id: entry.id,
           title: entry.title,
           subtitle: `${entry.folder} · Device Offline`,
-          source: 'local',
+          source: "local",
           mediaType: entry.mediaType,
           url: blobUrl,
           duration: 0,
           sizeBytes: entry.sizeBytes,
           offlineCached: true,
         },
-        true
+        true,
       );
     } else if (entry.serverItem) {
       playMedia(entry.serverItem, true);
@@ -239,44 +293,50 @@ export function LibraryView() {
   const handleCreateFolder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFolderName.trim()) return;
-    const res = await fetch('/api/files/mkdir', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ parentPath: '', name: newFolderName.trim() }),
+    const res = await fetch("/api/files/mkdir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ parentPath: "", name: newFolderName.trim() }),
     });
     if (res.ok) {
       const data = (await res.json()) as { relativePath?: string };
       const created = data.relativePath || newFolderName.trim();
       setUploadFolder(created);
-      setNewFolderName('');
+      setNewFolderName("");
       setShowNewFolder(false);
       await loadAll();
-      notify(`Created folder /${created}.`, 'success');
+      notify(`Created folder /${created}.`, "success");
     } else {
-      notify('Could not create folder.', 'error');
+      notify("Could not create folder.", "error");
     }
   };
 
-  const handleMoveEntry = async (entry: UnifiedMediaEntry, destFolder: string) => {
-    if (entry.origin === 'device') {
+  const handleMoveEntry = async (
+    entry: UnifiedMediaEntry,
+    destFolder: string,
+  ) => {
+    if (entry.origin === "device") {
       await updateOfflineRecord(entry.id, { folder: destFolder });
       setMovingKey(null);
       await loadAll();
-      notify(`Moved to ${destFolder}.`, 'success');
+      notify(`Moved to ${destFolder}.`, "success");
       return;
     }
     if (!entry.relativePath) return;
-    const res = await fetch('/api/files/move', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sourcePath: entry.relativePath, targetFolder: destFolder }),
+    const res = await fetch("/api/files/move", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sourcePath: entry.relativePath,
+        targetFolder: destFolder,
+      }),
     });
     setMovingKey(null);
     if (res.ok) {
       await loadAll();
-      notify(`Moved "${entry.title}" to /${destFolder}.`, 'success');
+      notify(`Moved "${entry.title}" to /${destFolder}.`, "success");
     } else {
-      notify('Could not move file.', 'error');
+      notify("Could not move file.", "error");
     }
   };
 
@@ -286,33 +346,36 @@ export function LibraryView() {
       setRenamingKey(null);
       return;
     }
-    if (entry.origin === 'device') {
+    if (entry.origin === "device") {
       await updateOfflineRecord(entry.id, { title: nextName });
       setRenamingKey(null);
       await loadAll();
-      notify('Renamed offline item.');
+      notify("Renamed offline item.");
       return;
     }
     if (!entry.relativePath) return;
     const extMatch = /\.[^.]+$/.exec(entry.relativePath);
-    const ext = extMatch ? extMatch[0] : '';
+    const ext = extMatch ? extMatch[0] : "";
     const finalName = nextName.endsWith(ext) ? nextName : `${nextName}${ext}`;
-    const res = await fetch('/api/files/rename', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ relativePath: entry.relativePath, newName: finalName }),
+    const res = await fetch("/api/files/rename", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        relativePath: entry.relativePath,
+        newName: finalName,
+      }),
     });
     setRenamingKey(null);
     if (res.ok) {
       await loadAll();
-      notify('File renamed.');
+      notify("File renamed.");
     } else {
-      notify('Could not rename file.', 'error');
+      notify("Could not rename file.", "error");
     }
   };
 
   const toggleOfflineCache = async (entry: UnifiedMediaEntry) => {
-    if (entry.origin !== 'vault' || !('caches' in window)) return;
+    if (entry.origin !== "vault" || !("caches" in window)) return;
     try {
       const cache = await caches.open(OFFLINE_CACHE_NAME);
       if (cachedUrls.has(entry.url)) {
@@ -326,31 +389,37 @@ export function LibraryView() {
       } else {
         await cache.add(entry.url);
         setCachedUrls((prev) => new Set(prev).add(entry.url));
-        notify(`Cached "${entry.title}" for offline playback.`, 'success');
+        notify(`Cached "${entry.title}" for offline playback.`, "success");
       }
     } catch {
-      notify('Could not cache file for offline playback.', 'error');
+      notify("Could not cache file for offline playback.", "error");
     }
   };
 
   const handleDelete = async (entry: UnifiedMediaEntry) => {
-    if (entry.origin === 'device') {
+    if (entry.origin === "device") {
       await deleteOfflineRecord(entry.id);
       await loadAll();
       notify(`Deleted "${entry.title}" from browser storage.`);
       return;
     }
     if (!entry.relativePath) return;
-    const res = await fetch(`/api/files?path=${encodeURIComponent(entry.relativePath)}`, {
-      method: 'DELETE',
-    });
+    const res = await fetch(
+      `/api/files?path=${encodeURIComponent(entry.relativePath)}`,
+      {
+        method: "DELETE",
+      },
+    );
     if (res.ok) {
       await loadAll();
       notify(`Deleted "${entry.title}".`);
     }
   };
 
-  const deviceTotalBytes = deviceItems.reduce((sum, item) => sum + item.sizeBytes, 0);
+  const deviceTotalBytes = deviceItems.reduce(
+    (sum, item) => sum + item.sizeBytes,
+    0,
+  );
 
   return (
     <div className="space-y-6">
@@ -361,7 +430,8 @@ export function LibraryView() {
             Offline Library & Local Storage
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Store, organize into folders, and play videos directly from your Pi vault or device offline storage.
+            Store, organize into folders, and play videos directly from your Pi
+            vault or device offline storage.
           </p>
         </div>
 
@@ -396,7 +466,9 @@ export function LibraryView() {
           <div className="flex items-center gap-3 min-w-0">
             <Database className="h-5 w-5 shrink-0 text-sky-400" />
             <div className="min-w-0">
-              <p className="text-xs text-[var(--fg-muted)]">Browser Offline Vault</p>
+              <p className="text-xs text-[var(--fg-muted)]">
+                Browser Offline Vault
+              </p>
               <p className="font-display text-lg font-semibold text-[var(--fg)] tabular-nums">
                 {formatBytes(deviceTotalBytes)} · {deviceItems.length} files
               </p>
@@ -435,26 +507,28 @@ export function LibraryView() {
       {/* Upload Drop/Picker Panel */}
       <section className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-[var(--fg-muted)] mr-1">Save destination:</span>
+          <span className="text-xs font-medium text-[var(--fg-muted)] mr-1">
+            Save destination:
+          </span>
           <div className="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1">
             <button
               type="button"
-              onClick={() => setUploadTarget('vault')}
+              onClick={() => setUploadTarget("vault")}
               className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold transition-colors touch-manipulation focus-ring ${
-                uploadTarget === 'vault'
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                uploadTarget === "vault"
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
               }`}
             >
               Pi Vault
             </button>
             <button
               type="button"
-              onClick={() => setUploadTarget('device')}
+              onClick={() => setUploadTarget("device")}
               className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold transition-colors touch-manipulation focus-ring ${
-                uploadTarget === 'device'
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                uploadTarget === "device"
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
               }`}
             >
               Browser Offline
@@ -490,8 +564,16 @@ export function LibraryView() {
             onClick={() => fileInputRef.current?.click()}
             className="flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 whitespace-nowrap shrink-0 lg:w-auto focus-ring"
           >
-            {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            <span>{uploadTarget === 'device' ? 'Store Offline on Device' : 'Upload to Pi Vault'}</span>
+            {uploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            <span>
+              {uploadTarget === "device"
+                ? "Store Offline on Device"
+                : "Upload to Pi Vault"}
+            </span>
           </button>
         </div>
       </section>
@@ -513,7 +595,9 @@ export function LibraryView() {
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={originFilter}
-              onChange={(e) => setOriginFilter(e.target.value as 'all' | 'vault' | 'device')}
+              onChange={(e) =>
+                setOriginFilter(e.target.value as "all" | "vault" | "device")
+              }
               aria-label="Filter storage location"
               className="h-12 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--fg)] focus-ring"
             >
@@ -524,7 +608,9 @@ export function LibraryView() {
 
             <select
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as 'all' | 'video' | 'audio')}
+              onChange={(e) =>
+                setTypeFilter(e.target.value as "all" | "video" | "audio")
+              }
               aria-label="Filter media type"
               className="h-12 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--fg)] focus-ring"
             >
@@ -535,7 +621,9 @@ export function LibraryView() {
 
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'name' | 'size' | 'folder')}
+              onChange={(e) =>
+                setSortBy(e.target.value as "name" | "size" | "folder")
+              }
               aria-label="Sort media"
               className="h-12 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--fg)] focus-ring"
             >
@@ -550,11 +638,11 @@ export function LibraryView() {
         <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
           <button
             type="button"
-            onClick={() => setFolderFilter('ALL')}
+            onClick={() => setFolderFilter("ALL")}
             className={`min-h-[40px] touch-manipulation rounded-xl px-4 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
-              folderFilter === 'ALL'
-                ? 'bg-[var(--accent)] text-white'
-                : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
+              folderFilter === "ALL"
+                ? "bg-[var(--accent)] text-white"
+                : "border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
             }`}
           >
             All Folders
@@ -568,8 +656,8 @@ export function LibraryView() {
                 onClick={() => setFolderFilter(f)}
                 className={`flex min-h-[40px] touch-manipulation items-center gap-1.5 rounded-xl px-4 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
                   active
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                    ? "bg-[var(--accent)] text-white"
+                    : "border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
                 }`}
               >
                 <Folder className="h-3.5 w-3.5" />
@@ -593,7 +681,9 @@ export function LibraryView() {
             No matching local media files
           </h2>
           <p className="mt-1 max-w-md text-sm text-[var(--fg-muted)]">
-            Upload MP4, WebM, MKV, MP3, FLAC, or WAV files to your Pi server vault or store videos directly inside browser offline storage for instant playback without Wi-Fi.
+            Upload MP4, WebM, MKV, MP3, FLAC, or WAV files to your Pi server
+            vault or store videos directly inside browser offline storage for
+            instant playback without Wi-Fi.
           </p>
           <button
             type="button"
@@ -607,7 +697,8 @@ export function LibraryView() {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((entry) => {
-            const isCached = entry.origin === 'vault' && cachedUrls.has(entry.url);
+            const isCached =
+              entry.origin === "vault" && cachedUrls.has(entry.url);
             return (
               <article
                 key={entry.key}
@@ -633,14 +724,18 @@ export function LibraryView() {
                 <div className="flex flex-1 flex-col justify-between p-4">
                   <div>
                     <p className="flex items-center gap-1.5 text-xs text-[var(--fg-muted)] tabular-nums">
-                      {entry.mediaType === 'audio' ? (
+                      {entry.mediaType === "audio" ? (
                         <Music className="h-3.5 w-3.5" />
                       ) : (
                         <Video className="h-3.5 w-3.5" />
                       )}
                       <span>{entry.folder}</span>
                       <span>·</span>
-                      <span>{entry.origin === 'device' ? 'Device Offline' : 'Pi Vault'}</span>
+                      <span>
+                        {entry.origin === "device"
+                          ? "Device Offline"
+                          : "Pi Vault"}
+                      </span>
                       <span>·</span>
                       <span>{formatBytes(entry.sizeBytes)}</span>
                     </p>
@@ -692,18 +787,18 @@ export function LibraryView() {
                   </div>
 
                   <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
-                    {entry.origin === 'vault' ? (
+                    {entry.origin === "vault" ? (
                       <button
                         type="button"
                         onClick={() => toggleOfflineCache(entry)}
                         className={`flex h-10 touch-manipulation items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors focus-ring ${
                           isCached
-                            ? 'text-emerald-400 hover:bg-emerald-500/10'
-                            : 'text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)]'
+                            ? "text-emerald-400 hover:bg-emerald-500/10"
+                            : "text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)]"
                         }`}
                       >
                         {isCached && <Check className="h-3.5 w-3.5" />}
-                        <span>{isCached ? 'Cached' : 'Cache'}</span>
+                        <span>{isCached ? "Cached" : "Cache"}</span>
                       </button>
                     ) : (
                       <span className="flex items-center gap-1 text-xs font-medium text-emerald-400">
@@ -715,7 +810,11 @@ export function LibraryView() {
                     <div className="flex items-center gap-0.5">
                       <button
                         type="button"
-                        onClick={() => setMovingKey(movingKey === entry.key ? null : entry.key)}
+                        onClick={() =>
+                          setMovingKey(
+                            movingKey === entry.key ? null : entry.key,
+                          )
+                        }
                         aria-label={`Move ${entry.title}`}
                         className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-lg text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)] focus-ring"
                       >

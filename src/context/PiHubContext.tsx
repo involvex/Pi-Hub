@@ -1,4 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type {
   AppRoute,
   BrowserBookmark,
@@ -11,8 +18,8 @@ import type {
   ShareConfig,
   TorrentItem,
   YouTubeBookmark,
-} from '../types/pihub';
-import { extractYouTubeIdClient } from '../utils/format';
+} from "../types/pihub";
+import { extractYouTubeIdClient } from "../utils/format";
 
 export interface NetworkInfo {
   hostname: string;
@@ -28,7 +35,7 @@ export interface NetworkInfo {
 export interface ToastItem {
   id: string;
   message: string;
-  tone?: 'default' | 'success' | 'error';
+  tone?: "default" | "success" | "error";
 }
 
 interface PiHubContextValue {
@@ -54,27 +61,53 @@ interface PiHubContextValue {
   setSleepTimer: (minutes: number | null) => void;
   adjustSubtitleOffset: (delta: number) => void;
   toggleTheaterMode: () => void;
-  updatePlaybackClock: (currentTime: number, duration: number, isPlaying?: boolean) => void;
+  updatePlaybackClock: (
+    currentTime: number,
+    duration: number,
+    isPlaying?: boolean,
+  ) => void;
   sendRemoteCommand: (cmd: RemoteCommand) => void;
   updateSettings: (patch: Partial<PiHubSettings>) => Promise<void>;
   updateShares: (patch: Partial<ShareConfig>) => Promise<void>;
   removeHistoryItem: (id: string) => Promise<void>;
-  addToYouTubeQueue: (urlOrId: string, title?: string, channel?: string) => Promise<YouTubeBookmark | null>;
+  addToYouTubeQueue: (
+    urlOrId: string,
+    title?: string,
+    channel?: string,
+  ) => Promise<YouTubeBookmark | null>;
   removeFromYouTubeQueue: (id: string) => Promise<void>;
-  addBookmark: (data: { title: string; url: string; category: BrowserBookmark['category'] }) => Promise<boolean>;
+  addBookmark: (data: {
+    title: string;
+    url: string;
+    category: BrowserBookmark["category"];
+  }) => Promise<boolean>;
   removeBookmark: (id: string) => Promise<void>;
   refreshTorrents: () => Promise<void>;
-  addTorrent: (payload: { source: string; name?: string; targetFolder: string; sizeMb?: number }) => Promise<boolean>;
-  updateTorrentStatus: (id: string, status: TorrentItem['status']) => Promise<void>;
+  addTorrent: (payload: {
+    source: string;
+    name?: string;
+    targetFolder: string;
+    sizeMb?: number;
+  }) => Promise<boolean>;
+  updateTorrentStatus: (
+    id: string,
+    status: TorrentItem["status"],
+  ) => Promise<void>;
   deleteTorrent: (id: string) => Promise<void>;
   installPlugin: (manifest: Partial<PluginManifest>) => Promise<boolean>;
-  updatePlugin: (id: string, patch: { enabled?: boolean; config?: Record<string, string | number | boolean> }) => Promise<void>;
+  updatePlugin: (
+    id: string,
+    patch: {
+      enabled?: boolean;
+      config?: Record<string, string | number | boolean>;
+    },
+  ) => Promise<void>;
   deletePlugin: (id: string) => Promise<void>;
   incrementAdBlock: (count: number) => Promise<void>;
   refreshState: () => Promise<void>;
   isPluginEnabled: (id: string) => boolean;
   toasts: ToastItem[];
-  notify: (message: string, tone?: ToastItem['tone']) => void;
+  notify: (message: string, tone?: ToastItem["tone"]) => void;
   dismissToast: (id: string) => void;
   videoRef: React.RefObject<HTMLVideoElement | null>;
   youtubeIframeRef: React.RefObject<HTMLIFrameElement | null>;
@@ -84,13 +117,14 @@ const PiHubContext = createContext<PiHubContextValue | null>(null);
 
 function getInitialSession(): string {
   const params = new URLSearchParams(window.location.search);
-  const fromUrl = params.get('session');
-  if (fromUrl) return fromUrl.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'living-room';
-  return 'living-room';
+  const fromUrl = params.get("session");
+  if (fromUrl)
+    return fromUrl.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32) || "living-room";
+  return "living-room";
 }
 
 function getIsStandaloneRemote(): boolean {
-  return window.location.pathname.startsWith('/remote');
+  return window.location.pathname.startsWith("/remote");
 }
 
 export function PiHubProvider({ children }: { children: React.ReactNode }) {
@@ -99,7 +133,7 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   const [network, setNetwork] = useState<NetworkInfo | null>(null);
   const [adBlockDefaultsCount, setAdBlockDefaultsCount] = useState(18);
   const [activeRoute, setActiveRouteState] = useState<AppRoute>(() =>
-    getIsStandaloneRemote() ? 'remote' : 'home'
+    getIsStandaloneRemote() ? "remote" : "home",
   );
   const [playerExpanded, setPlayerExpanded] = useState(false);
   const [wsConnected, setWsConnected] = useState(false);
@@ -117,7 +151,7 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
     theaterMode: false,
     sleepTimerEndsAt: null,
     subtitleOffsetSec: 0,
-    activeRoute: 'home',
+    activeRoute: "home",
     connectedRemotes: 0,
   });
 
@@ -128,13 +162,16 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   const playbackRef = useRef(playback);
   playbackRef.current = playback;
 
-  const notify = useCallback((message: string, tone: ToastItem['tone'] = 'default') => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3400);
-  }, []);
+  const notify = useCallback(
+    (message: string, tone: ToastItem["tone"] = "default") => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
+      window.setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 3400);
+    },
+    [],
+  );
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -143,30 +180,33 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   // Apply theme attributes cleanly to <html>
   const applyTheme = useCallback((settings: PiHubSettings) => {
     const root = document.documentElement;
-    const isLight = settings.themePreset === 'daylight' || !settings.darkMode;
+    const isLight = settings.themePreset === "daylight" || !settings.darkMode;
     if (isLight) {
-      root.classList.remove('dark');
-      root.setAttribute('data-theme', 'daylight');
+      root.classList.remove("dark");
+      root.setAttribute("data-theme", "daylight");
     } else {
-      root.classList.add('dark');
-      root.setAttribute('data-theme', settings.themePreset);
+      root.classList.add("dark");
+      root.setAttribute("data-theme", settings.themePreset);
     }
-    root.setAttribute('data-density', settings.density);
-    if (settings.customAccent && /^#[0-9a-fA-F]{6}$/.test(settings.customAccent)) {
-      root.style.setProperty('--accent', settings.customAccent);
-      root.style.setProperty('--accent-hover', settings.customAccent);
-      root.style.setProperty('--accent-soft', `${settings.customAccent}28`);
+    root.setAttribute("data-density", settings.density);
+    if (
+      settings.customAccent &&
+      /^#[0-9a-fA-F]{6}$/.test(settings.customAccent)
+    ) {
+      root.style.setProperty("--accent", settings.customAccent);
+      root.style.setProperty("--accent-hover", settings.customAccent);
+      root.style.setProperty("--accent-soft", `${settings.customAccent}28`);
     } else {
-      root.style.removeProperty('--accent');
-      root.style.removeProperty('--accent-hover');
-      root.style.removeProperty('--accent-soft');
+      root.style.removeProperty("--accent");
+      root.style.removeProperty("--accent-hover");
+      root.style.removeProperty("--accent-soft");
     }
   }, []);
 
   const refreshState = useCallback(async () => {
     try {
-      const res = await fetch('/api/state');
-      if (!res.ok) throw new Error('State fetch failed');
+      const res = await fetch("/api/state");
+      if (!res.ok) throw new Error("State fetch failed");
       const data = (await res.json()) as {
         state: PiHubState;
         network: NetworkInfo;
@@ -180,8 +220,11 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
       if (!stateLoadedOnceRef.current) {
         stateLoadedOnceRef.current = true;
         if (!isStandaloneRemote) {
-          setActiveRouteState(data.state.settings.startupRoute || 'home');
-          if (data.state.settings.resumeLastMedia && data.state.continueWatching[0]) {
+          setActiveRouteState(data.state.settings.startupRoute || "home");
+          if (
+            data.state.settings.resumeLastMedia &&
+            data.state.continueWatching[0]
+          ) {
             const first = data.state.continueWatching[0];
             setPlayback((p) => ({
               ...p,
@@ -191,12 +234,15 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
               volume: data.state.settings.defaultVolume ?? 80,
             }));
           } else {
-            setPlayback((p) => ({ ...p, volume: data.state.settings.defaultVolume ?? 80 }));
+            setPlayback((p) => ({
+              ...p,
+              volume: data.state.settings.defaultVolume ?? 80,
+            }));
           }
         }
       }
     } catch {
-      notify('Could not connect to Pi-Hub server API.', 'error');
+      notify("Could not connect to Pi-Hub server API.", "error");
     } finally {
       setLoaded(true);
     }
@@ -210,7 +256,7 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   const postToYouTube = useCallback((func: string, args: unknown[] = []) => {
     const win = youtubeIframeRef.current?.contentWindow;
     if (!win) return;
-    win.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+    win.postMessage(JSON.stringify({ event: "command", func, args }), "*");
   }, []);
 
   const pushWsState = useCallback(
@@ -218,10 +264,10 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
       if (isStandaloneRemote) return;
       const ws = wsRef.current;
       if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'state:update', state: nextState }));
+        ws.send(JSON.stringify({ type: "state:update", state: nextState }));
       }
     },
-    [isStandaloneRemote]
+    [isStandaloneRemote],
   );
 
   const setActiveRoute = useCallback(
@@ -233,19 +279,21 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     },
-    [pushWsState]
+    [pushWsState],
   );
 
   const persistHistory = useCallback(async (item: MediaItem) => {
     try {
-      const res = await fetch('/api/history', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item),
       });
       if (res.ok) {
         const data = (await res.json()) as { continueWatching: MediaItem[] };
-        setState((prev) => (prev ? { ...prev, continueWatching: data.continueWatching } : prev));
+        setState((prev) =>
+          prev ? { ...prev, continueWatching: data.continueWatching } : prev,
+        );
       }
     } catch {
       // silent
@@ -265,15 +313,15 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
       pushWsState(next);
       persistHistory(item);
     },
-    [persistHistory, pushWsState]
+    [persistHistory, pushWsState],
   );
 
   const togglePlayPause = useCallback(() => {
     setPlayback((prev) => {
       if (!prev.activeMedia) return prev;
       const nextPlaying = !prev.isPlaying;
-      if (prev.activeMedia.source === 'youtube') {
-        postToYouTube(nextPlaying ? 'playVideo' : 'pauseVideo');
+      if (prev.activeMedia.source === "youtube") {
+        postToYouTube(nextPlaying ? "playVideo" : "pauseVideo");
       } else if (videoRef.current) {
         if (nextPlaying) {
           videoRef.current.play().catch(() => {});
@@ -289,9 +337,12 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   const seekTo = useCallback(
     (seconds: number) => {
       setPlayback((prev) => {
-        const clamped = Math.max(0, prev.duration > 0 ? Math.min(seconds, prev.duration) : seconds);
-        if (prev.activeMedia?.source === 'youtube') {
-          postToYouTube('seekTo', [clamped, true]);
+        const clamped = Math.max(
+          0,
+          prev.duration > 0 ? Math.min(seconds, prev.duration) : seconds,
+        );
+        if (prev.activeMedia?.source === "youtube") {
+          postToYouTube("seekTo", [clamped, true]);
         } else if (videoRef.current) {
           videoRef.current.currentTime = clamped;
         }
@@ -299,14 +350,14 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
         return { ...prev, currentTime: clamped };
       });
     },
-    [postToYouTube, pushWsState]
+    [postToYouTube, pushWsState],
   );
 
   const seekRelative = useCallback(
     (delta: number) => {
       seekTo(playbackRef.current.currentTime + delta);
     },
-    [seekTo]
+    [seekTo],
   );
 
   const setVolume = useCallback(
@@ -316,18 +367,22 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
         videoRef.current.volume = clamped / 100;
         videoRef.current.muted = clamped === 0;
       }
-      postToYouTube('setVolume', [clamped]);
-      setPlayback((prev) => ({ ...prev, volume: clamped, muted: clamped === 0 }));
+      postToYouTube("setVolume", [clamped]);
+      setPlayback((prev) => ({
+        ...prev,
+        volume: clamped,
+        muted: clamped === 0,
+      }));
       pushWsState({ volume: clamped, muted: clamped === 0 });
     },
-    [postToYouTube, pushWsState]
+    [postToYouTube, pushWsState],
   );
 
   const toggleMute = useCallback(() => {
     setPlayback((prev) => {
       const nextMuted = !prev.muted;
       if (videoRef.current) videoRef.current.muted = nextMuted;
-      postToYouTube(nextMuted ? 'mute' : 'unMute');
+      postToYouTube(nextMuted ? "mute" : "unMute");
       pushWsState({ muted: nextMuted });
       return { ...prev, muted: nextMuted };
     });
@@ -335,20 +390,28 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
 
   const stopPlayback = useCallback(() => {
     if (videoRef.current) videoRef.current.pause();
-    postToYouTube('stopVideo');
+    postToYouTube("stopVideo");
     setPlayerExpanded(false);
-    setPlayback((prev) => ({ ...prev, isPlaying: false, activeMedia: null, currentTime: 0 }));
+    setPlayback((prev) => ({
+      ...prev,
+      isPlaying: false,
+      activeMedia: null,
+      currentTime: 0,
+    }));
     pushWsState({ isPlaying: false, activeMedia: null, currentTime: 0 });
   }, [postToYouTube, pushWsState]);
 
   const setSleepTimer = useCallback(
     (minutes: number | null) => {
-      const endsAt = minutes && minutes > 0 ? Date.now() + minutes * 60_000 : null;
+      const endsAt =
+        minutes && minutes > 0 ? Date.now() + minutes * 60_000 : null;
       setPlayback((prev) => ({ ...prev, sleepTimerEndsAt: endsAt }));
       pushWsState({ sleepTimerEndsAt: endsAt });
-      notify(endsAt ? `Sleep timer set for ${minutes} min.` : 'Sleep timer cleared.');
+      notify(
+        endsAt ? `Sleep timer set for ${minutes} min.` : "Sleep timer cleared.",
+      );
     },
-    [notify, pushWsState]
+    [notify, pushWsState],
   );
 
   const adjustSubtitleOffset = useCallback((delta: number) => {
@@ -372,21 +435,28 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         currentTime,
         duration: duration > 0 ? duration : prev.duration,
-        isPlaying: typeof isPlaying === 'boolean' ? isPlaying : prev.isPlaying,
+        isPlaying: typeof isPlaying === "boolean" ? isPlaying : prev.isPlaying,
       }));
     },
-    []
+    [],
   );
 
   // Check active sleep timer
   useEffect(() => {
     if (!playback.sleepTimerEndsAt) return;
     const interval = window.setInterval(() => {
-      if (playbackRef.current.sleepTimerEndsAt && Date.now() >= playbackRef.current.sleepTimerEndsAt) {
-        setPlayback((prev) => ({ ...prev, isPlaying: false, sleepTimerEndsAt: null }));
+      if (
+        playbackRef.current.sleepTimerEndsAt &&
+        Date.now() >= playbackRef.current.sleepTimerEndsAt
+      ) {
+        setPlayback((prev) => ({
+          ...prev,
+          isPlaying: false,
+          sleepTimerEndsAt: null,
+        }));
         if (videoRef.current) videoRef.current.pause();
-        postToYouTube('pauseVideo');
-        notify('Sleep timer paused playback.');
+        postToYouTube("pauseVideo");
+        notify("Sleep timer paused playback.");
       }
     }, 1000);
     return () => window.clearInterval(interval);
@@ -396,19 +466,24 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let closed = false;
     let reconnectTimer: number | undefined;
-    const role = isStandaloneRemote ? 'remote' : 'tv';
+    const role = isStandaloneRemote ? "remote" : "tv";
 
     const connect = () => {
       if (closed) return;
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
       const wsUrl = `${protocol}//${window.location.host}/ws/remote?session=${encodeURIComponent(sessionCode)}&role=${role}`;
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
         setWsConnected(true);
-        if (role === 'tv' && playbackRef.current.activeMedia) {
-          ws.send(JSON.stringify({ type: 'state:update', state: playbackRef.current }));
+        if (role === "tv" && playbackRef.current.activeMedia) {
+          ws.send(
+            JSON.stringify({
+              type: "state:update",
+              state: playbackRef.current,
+            }),
+          );
         }
       };
 
@@ -420,85 +495,99 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
             connectedRemotes?: number;
             command?: RemoteCommand;
           };
-          if (msg.type === 'presence' && typeof msg.connectedRemotes === 'number') {
-            setPlayback((prev) => ({ ...prev, connectedRemotes: msg.connectedRemotes! }));
-          } else if (msg.type === 'state:sync' && msg.state && isStandaloneRemote) {
+          if (
+            msg.type === "presence" &&
+            typeof msg.connectedRemotes === "number"
+          ) {
+            setPlayback((prev) => ({
+              ...prev,
+              connectedRemotes: msg.connectedRemotes!,
+            }));
+          } else if (
+            msg.type === "state:sync" &&
+            msg.state &&
+            isStandaloneRemote
+          ) {
             setPlayback(msg.state);
-          } else if (msg.type === 'command' && msg.command && !isStandaloneRemote) {
+          } else if (
+            msg.type === "command" &&
+            msg.command &&
+            !isStandaloneRemote
+          ) {
             const cmd = msg.command;
             switch (cmd.type) {
-              case 'toggle-play':
+              case "toggle-play":
                 togglePlayPause();
                 break;
-              case 'play':
+              case "play":
                 if (!playbackRef.current.isPlaying) togglePlayPause();
                 break;
-              case 'pause':
+              case "pause":
                 if (playbackRef.current.isPlaying) togglePlayPause();
                 break;
-              case 'seek':
-                if (typeof cmd.value === 'number') seekTo(cmd.value);
+              case "seek":
+                if (typeof cmd.value === "number") seekTo(cmd.value);
                 break;
-              case 'seek-relative':
-                if (typeof cmd.value === 'number') seekRelative(cmd.value);
+              case "seek-relative":
+                if (typeof cmd.value === "number") seekRelative(cmd.value);
                 break;
-              case 'set-volume':
-                if (typeof cmd.value === 'number') setVolume(cmd.value);
+              case "set-volume":
+                if (typeof cmd.value === "number") setVolume(cmd.value);
                 break;
-              case 'toggle-mute':
+              case "toggle-mute":
                 toggleMute();
                 break;
-              case 'toggle-theater':
+              case "toggle-theater":
                 toggleTheaterMode();
                 break;
-              case 'set-sleep-timer':
-                setSleepTimer(typeof cmd.value === 'number' ? cmd.value : null);
+              case "set-sleep-timer":
+                setSleepTimer(typeof cmd.value === "number" ? cmd.value : null);
                 break;
-              case 'stop':
+              case "stop":
                 stopPlayback();
                 break;
-              case 'navigate':
-                if (typeof cmd.value === 'string') {
+              case "navigate":
+                if (typeof cmd.value === "string") {
                   setPlayerExpanded(false);
                   setActiveRouteState(cmd.value as AppRoute);
                   pushWsState({ activeRoute: cmd.value as AppRoute });
                 }
                 break;
-              case 'load-youtube': {
-                const raw = String(cmd.value || '');
+              case "load-youtube": {
+                const raw = String(cmd.value || "");
                 const id = extractYouTubeIdClient(raw);
                 if (id) {
                   playMedia({
                     id: `yt-cast-${id}`,
                     title: `Cast from Remote`,
-                    subtitle: 'YouTube Embed',
-                    source: 'youtube',
-                    mediaType: 'video',
+                    subtitle: "YouTube Embed",
+                    source: "youtube",
+                    mediaType: "video",
                     youtubeId: id,
                     url: `https://www.youtube-nocookie.com/embed/${id}`,
                     coverUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
                     duration: 0,
                   });
-                  notify('Launched YouTube video from mobile remote.');
+                  notify("Launched YouTube video from mobile remote.");
                 }
                 break;
               }
-              case 'dpad': {
-                const dir = String(cmd.value || '');
-                if (dir === 'home') {
+              case "dpad": {
+                const dir = String(cmd.value || "");
+                if (dir === "home") {
                   setPlayerExpanded(false);
-                  setActiveRouteState('home');
-                } else if (dir === 'back') {
+                  setActiveRouteState("home");
+                } else if (dir === "back") {
                   setPlayerExpanded(false);
-                } else if (dir === 'ok') {
+                } else if (dir === "ok") {
                   if (playbackRef.current.activeMedia) togglePlayPause();
-                } else if (dir === 'left') {
+                } else if (dir === "left") {
                   seekRelative(-10);
-                } else if (dir === 'right') {
+                } else if (dir === "right") {
                   seekRelative(10);
-                } else if (dir === 'up') {
+                } else if (dir === "up") {
                   setVolume(playbackRef.current.volume + 5);
-                } else if (dir === 'down') {
+                } else if (dir === "down") {
                   setVolume(playbackRef.current.volume - 5);
                 }
                 break;
@@ -546,12 +635,12 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
     (cmd: RemoteCommand) => {
       const ws = wsRef.current;
       if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'command', command: cmd }));
+        ws.send(JSON.stringify({ type: "command", command: cmd }));
       } else {
-        notify('Remote connection is reconnecting…', 'error');
+        notify("Remote connection is reconnecting…", "error");
       }
     },
-    [notify]
+    [notify],
   );
 
   const updateSettings = useCallback(
@@ -563,104 +652,137 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
         return { ...prev, settings: merged };
       });
       try {
-        const res = await fetch('/api/settings', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+        const res = await fetch("/api/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(patch),
         });
-        if (!res.ok) throw new Error('Failed');
+        if (!res.ok) throw new Error("Failed");
         const data = (await res.json()) as { settings: PiHubSettings };
-        setState((prev) => (prev ? { ...prev, settings: data.settings } : prev));
+        setState((prev) =>
+          prev ? { ...prev, settings: data.settings } : prev,
+        );
         applyTheme(data.settings);
       } catch {
-        notify('Failed to save settings.', 'error');
+        notify("Failed to save settings.", "error");
       }
     },
-    [applyTheme, notify]
+    [applyTheme, notify],
   );
 
   const updateShares = useCallback(
     async (patch: Partial<ShareConfig>) => {
       try {
-        const res = await fetch('/api/shares', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+        const res = await fetch("/api/shares", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(patch),
         });
-        if (!res.ok) throw new Error('Failed');
+        if (!res.ok) throw new Error("Failed");
         const data = (await res.json()) as { shareConfig: ShareConfig };
-        setState((prev) => (prev ? { ...prev, shareConfig: data.shareConfig } : prev));
+        setState((prev) =>
+          prev ? { ...prev, shareConfig: data.shareConfig } : prev,
+        );
       } catch {
-        notify('Could not update share settings.', 'error');
+        notify("Could not update share settings.", "error");
       }
     },
-    [notify]
+    [notify],
   );
 
   const removeHistoryItem = useCallback(async (id: string) => {
-    const res = await fetch(`/api/history/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const res = await fetch(`/api/history/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
     if (res.ok) {
       const data = (await res.json()) as { continueWatching: MediaItem[] };
-      setState((prev) => (prev ? { ...prev, continueWatching: data.continueWatching } : prev));
+      setState((prev) =>
+        prev ? { ...prev, continueWatching: data.continueWatching } : prev,
+      );
     }
   }, []);
 
   const addToYouTubeQueue = useCallback(
     async (urlOrId: string, title?: string, channel?: string) => {
-      const res = await fetch('/api/youtube/queue', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/youtube/queue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ urlOrId, title, channel }),
       });
-      const data = (await res.json()) as { item?: YouTubeBookmark; youtubeQueue?: YouTubeBookmark[]; error?: string };
+      const data = (await res.json()) as {
+        item?: YouTubeBookmark;
+        youtubeQueue?: YouTubeBookmark[];
+        error?: string;
+      };
       if (!res.ok || !data.item) {
-        notify(data.error || 'Invalid YouTube link.', 'error');
+        notify(data.error || "Invalid YouTube link.", "error");
         return null;
       }
-      setState((prev) => (prev && data.youtubeQueue ? { ...prev, youtubeQueue: data.youtubeQueue } : prev));
-      notify('Added video to YouTube queue.', 'success');
+      setState((prev) =>
+        prev && data.youtubeQueue
+          ? { ...prev, youtubeQueue: data.youtubeQueue }
+          : prev,
+      );
+      notify("Added video to YouTube queue.", "success");
       return data.item;
     },
-    [notify]
+    [notify],
   );
 
   const removeFromYouTubeQueue = useCallback(async (id: string) => {
-    const res = await fetch(`/api/youtube/queue/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const res = await fetch(`/api/youtube/queue/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
     if (res.ok) {
       const data = (await res.json()) as { youtubeQueue: YouTubeBookmark[] };
-      setState((prev) => (prev ? { ...prev, youtubeQueue: data.youtubeQueue } : prev));
+      setState((prev) =>
+        prev ? { ...prev, youtubeQueue: data.youtubeQueue } : prev,
+      );
     }
   }, []);
 
   const addBookmark = useCallback(
-    async (payload: { title: string; url: string; category: BrowserBookmark['category'] }) => {
-      const res = await fetch('/api/bookmarks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    async (payload: {
+      title: string;
+      url: string;
+      category: BrowserBookmark["category"];
+    }) => {
+      const res = await fetch("/api/bookmarks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json()) as { bookmarks?: BrowserBookmark[]; error?: string };
+      const data = (await res.json()) as {
+        bookmarks?: BrowserBookmark[];
+        error?: string;
+      };
       if (!res.ok || !data.bookmarks) {
-        notify(data.error || 'Could not save bookmark.', 'error');
+        notify(data.error || "Could not save bookmark.", "error");
         return false;
       }
-      setState((prev) => (prev ? { ...prev, bookmarks: data.bookmarks! } : prev));
-      notify('Bookmark saved.', 'success');
+      setState((prev) =>
+        prev ? { ...prev, bookmarks: data.bookmarks! } : prev,
+      );
+      notify("Bookmark saved.", "success");
       return true;
     },
-    [notify]
+    [notify],
   );
 
   const removeBookmark = useCallback(async (id: string) => {
-    const res = await fetch(`/api/bookmarks/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const res = await fetch(`/api/bookmarks/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
     if (res.ok) {
       const data = (await res.json()) as { bookmarks: BrowserBookmark[] };
-      setState((prev) => (prev ? { ...prev, bookmarks: data.bookmarks } : prev));
+      setState((prev) =>
+        prev ? { ...prev, bookmarks: data.bookmarks } : prev,
+      );
     }
   }, []);
 
   const refreshTorrents = useCallback(async () => {
-    const res = await fetch('/api/torrents');
+    const res = await fetch("/api/torrents");
     if (res.ok) {
       const data = (await res.json()) as { torrents: TorrentItem[] };
       setState((prev) => (prev ? { ...prev, torrents: data.torrents } : prev));
@@ -668,72 +790,98 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addTorrent = useCallback(
-    async (payload: { source: string; name?: string; targetFolder: string; sizeMb?: number }) => {
-      const res = await fetch('/api/torrents', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    async (payload: {
+      source: string;
+      name?: string;
+      targetFolder: string;
+      sizeMb?: number;
+    }) => {
+      const res = await fetch("/api/torrents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json()) as { torrents?: TorrentItem[]; error?: string };
+      const data = (await res.json()) as {
+        torrents?: TorrentItem[];
+        error?: string;
+      };
       if (!res.ok || !data.torrents) {
-        notify(data.error || 'Invalid torrent link.', 'error');
+        notify(data.error || "Invalid torrent link.", "error");
         return false;
       }
       setState((prev) => (prev ? { ...prev, torrents: data.torrents! } : prev));
-      notify('Torrent added to queue.', 'success');
+      notify("Torrent added to queue.", "success");
       return true;
     },
-    [notify]
+    [notify],
   );
 
-  const updateTorrentStatus = useCallback(async (id: string, status: TorrentItem['status']) => {
-    const res = await fetch(`/api/torrents/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { torrents: TorrentItem[] };
-      setState((prev) => (prev ? { ...prev, torrents: data.torrents } : prev));
-    }
-  }, []);
+  const updateTorrentStatus = useCallback(
+    async (id: string, status: TorrentItem["status"]) => {
+      const res = await fetch(`/api/torrents/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { torrents: TorrentItem[] };
+        setState((prev) =>
+          prev ? { ...prev, torrents: data.torrents } : prev,
+        );
+      }
+    },
+    [],
+  );
 
   const deleteTorrent = useCallback(
     async (id: string) => {
-      const res = await fetch(`/api/torrents/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const res = await fetch(`/api/torrents/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
       if (res.ok) {
         const data = (await res.json()) as { torrents: TorrentItem[] };
-        setState((prev) => (prev ? { ...prev, torrents: data.torrents } : prev));
-        notify('Torrent removed from queue.');
+        setState((prev) =>
+          prev ? { ...prev, torrents: data.torrents } : prev,
+        );
+        notify("Torrent removed from queue.");
       }
     },
-    [notify]
+    [notify],
   );
 
   const installPlugin = useCallback(
     async (manifest: Partial<PluginManifest>) => {
-      const res = await fetch('/api/plugins', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/plugins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(manifest),
       });
-      const data = (await res.json()) as { plugins?: PluginManifest[]; error?: string };
+      const data = (await res.json()) as {
+        plugins?: PluginManifest[];
+        error?: string;
+      };
       if (!res.ok || !data.plugins) {
-        notify(data.error || 'Invalid plugin manifest.', 'error');
+        notify(data.error || "Invalid plugin manifest.", "error");
         return false;
       }
       setState((prev) => (prev ? { ...prev, plugins: data.plugins! } : prev));
-      notify('Plugin installed.', 'success');
+      notify("Plugin installed.", "success");
       return true;
     },
-    [notify]
+    [notify],
   );
 
   const updatePlugin = useCallback(
-    async (id: string, patch: { enabled?: boolean; config?: Record<string, string | number | boolean> }) => {
+    async (
+      id: string,
+      patch: {
+        enabled?: boolean;
+        config?: Record<string, string | number | boolean>;
+      },
+    ) => {
       const res = await fetch(`/api/plugins/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
       if (res.ok) {
@@ -741,38 +889,48 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
         setState((prev) => (prev ? { ...prev, plugins: data.plugins } : prev));
       }
     },
-    []
+    [],
   );
 
   const deletePlugin = useCallback(
     async (id: string) => {
-      const res = await fetch(`/api/plugins/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      const data = (await res.json()) as { plugins?: PluginManifest[]; error?: string };
+      const res = await fetch(`/api/plugins/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      const data = (await res.json()) as {
+        plugins?: PluginManifest[];
+        error?: string;
+      };
       if (!res.ok || !data.plugins) {
-        notify(data.error || 'Could not remove plugin.', 'error');
+        notify(data.error || "Could not remove plugin.", "error");
         return;
       }
       setState((prev) => (prev ? { ...prev, plugins: data.plugins! } : prev));
-      notify('Plugin uninstalled.');
+      notify("Plugin uninstalled.");
     },
-    [notify]
+    [notify],
   );
 
   const incrementAdBlock = useCallback(async (count: number) => {
-    const res = await fetch('/api/adblock/increment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const res = await fetch("/api/adblock/increment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ count }),
     });
     if (res.ok) {
-      const data = (await res.json()) as { adBlockStats: PiHubState['adBlockStats'] };
-      setState((prev) => (prev ? { ...prev, adBlockStats: data.adBlockStats } : prev));
+      const data = (await res.json()) as {
+        adBlockStats: PiHubState["adBlockStats"];
+      };
+      setState((prev) =>
+        prev ? { ...prev, adBlockStats: data.adBlockStats } : prev,
+      );
     }
   }, []);
 
   const isPluginEnabled = useCallback(
-    (id: string) => Boolean(state?.plugins.some((p) => p.id === id && p.enabled)),
-    [state]
+    (id: string) =>
+      Boolean(state?.plugins.some((p) => p.id === id && p.enabled)),
+    [state],
   );
 
   return (
@@ -833,6 +991,6 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
 
 export function usePiHub() {
   const ctx = useContext(PiHubContext);
-  if (!ctx) throw new Error('usePiHub must be used inside PiHubProvider');
+  if (!ctx) throw new Error("usePiHub must be used inside PiHubProvider");
   return ctx;
 }

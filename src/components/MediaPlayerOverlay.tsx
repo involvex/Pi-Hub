@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   ChevronDown,
   Clock,
@@ -13,10 +13,10 @@ import {
   Volume2,
   VolumeX,
   X,
-} from 'lucide-react';
-import { usePiHub } from '../context/PiHubContext';
-import { formatDuration } from '../utils/format';
-import { SafeImage } from './SafeImage';
+} from "lucide-react";
+import { usePiHub } from "../context/PiHubContext";
+import { formatDuration } from "../utils/format";
+import { SafeImage } from "./SafeImage";
 
 export function MediaPlayerOverlay() {
   const {
@@ -42,10 +42,10 @@ export function MediaPlayerOverlay() {
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   const media = playback.activeMedia;
-  const ambientOn = isPluginEnabled('plugin-ambient-glow');
-  const sleepPluginOn = isPluginEnabled('plugin-sleep-timer');
-  const sponsorSkipOn = isPluginEnabled('plugin-sponsor-skip');
-  const subtitleOffsetOn = isPluginEnabled('plugin-subtitle-offset');
+  const ambientOn = isPluginEnabled("plugin-ambient-glow");
+  const sleepPluginOn = isPluginEnabled("plugin-sleep-timer");
+  const sponsorSkipOn = isPluginEnabled("plugin-sponsor-skip");
+  const subtitleOffsetOn = isPluginEnabled("plugin-subtitle-offset");
 
   useEffect(() => {
     if (!playback.sleepTimerEndsAt) return;
@@ -55,10 +55,10 @@ export function MediaPlayerOverlay() {
 
   if (!media) return null;
 
-  const isYouTube = media.source === 'youtube' && Boolean(media.youtubeId);
+  const isYouTube = media.source === "youtube" && Boolean(media.youtubeId);
   const youtubeSrc = isYouTube
     ? `https://www.youtube-nocookie.com/embed/${media.youtubeId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&start=${Math.floor(playback.currentTime || 0)}`
-    : '';
+    : "";
 
   const sleepRemainingMin = playback.sleepTimerEndsAt
     ? Math.max(0, Math.ceil((playback.sleepTimerEndsAt - nowTick) / 60000))
@@ -76,7 +76,7 @@ export function MediaPlayerOverlay() {
               className="pointer-events-none absolute inset-0 opacity-25 blur-3xl transition-opacity duration-500"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 45%, var(--accent), transparent 62%)',
+                  "radial-gradient(circle at 50% 45%, var(--accent), transparent 62%)",
               }}
             />
           )}
@@ -98,7 +98,7 @@ export function MediaPlayerOverlay() {
                 </p>
                 <p className="truncate text-xs text-white/60">
                   {media.channel || media.source.toUpperCase()}
-                  {media.subtitle ? ` · ${media.subtitle}` : ''}
+                  {media.subtitle ? ` · ${media.subtitle}` : ""}
                 </p>
               </div>
             </div>
@@ -112,7 +112,11 @@ export function MediaPlayerOverlay() {
                     className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-white/90 hover:bg-white/10 focus-ring whitespace-nowrap shrink-0"
                   >
                     <Clock className="h-4 w-4" />
-                    <span>{sleepRemainingMin !== null ? `${sleepRemainingMin}m` : 'Sleep'}</span>
+                    <span>
+                      {sleepRemainingMin !== null
+                        ? `${sleepRemainingMin}m`
+                        : "Sleep"}
+                    </span>
                   </button>
                   {sleepMenuOpen && (
                     <div className="absolute right-0 top-12 z-20 w-44 rounded-xl border border-white/15 bg-[#12151b] p-1.5 shadow-2xl">
@@ -173,14 +177,14 @@ export function MediaPlayerOverlay() {
           {/* Stage */}
           <div
             className={`relative z-10 flex flex-1 items-center justify-center overflow-hidden ${
-              playback.theaterMode ? 'p-0' : 'p-4 md:p-8'
+              playback.theaterMode ? "p-0" : "p-4 md:p-8"
             }`}
           >
             <div
               className={`relative w-full overflow-hidden bg-black shadow-2xl ${
                 playback.theaterMode
-                  ? 'h-full'
-                  : 'max-w-5xl aspect-video rounded-2xl border border-white/10'
+                  ? "h-full"
+                  : "max-w-5xl aspect-video rounded-2xl border border-white/10"
               }`}
             >
               {isYouTube ? (
@@ -192,7 +196,7 @@ export function MediaPlayerOverlay() {
                   allowFullScreen
                   className="h-full w-full border-0"
                 />
-              ) : media.mediaType === 'audio' ? (
+              ) : media.mediaType === "audio" ? (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-6 bg-gradient-to-b from-[#161922] to-[#0a0b0e] p-6">
                   <SafeImage
                     src={media.coverUrl}
@@ -201,8 +205,12 @@ export function MediaPlayerOverlay() {
                     className="h-44 w-44 rounded-2xl object-cover shadow-2xl md:h-60 md:w-60"
                   />
                   <div className="text-center">
-                    <h2 className="font-display text-2xl font-semibold">{media.title}</h2>
-                    <p className="mt-1 text-sm text-white/60">{media.subtitle || 'Local Audio'}</p>
+                    <h2 className="font-display text-2xl font-semibold">
+                      {media.title}
+                    </h2>
+                    <p className="mt-1 text-sm text-white/60">
+                      {media.subtitle || "Local Audio"}
+                    </p>
                   </div>
                   <audio
                     ref={videoRef as React.RefObject<HTMLAudioElement>}
@@ -210,10 +218,26 @@ export function MediaPlayerOverlay() {
                     autoPlay
                     onTimeUpdate={(e) => {
                       const el = e.currentTarget;
-                      updatePlaybackClock(el.currentTime, el.duration || 0, !el.paused);
+                      updatePlaybackClock(
+                        el.currentTime,
+                        el.duration || 0,
+                        !el.paused,
+                      );
                     }}
-                    onPlay={() => updatePlaybackClock(playback.currentTime, playback.duration, true)}
-                    onPause={() => updatePlaybackClock(playback.currentTime, playback.duration, false)}
+                    onPlay={() =>
+                      updatePlaybackClock(
+                        playback.currentTime,
+                        playback.duration,
+                        true,
+                      )
+                    }
+                    onPause={() =>
+                      updatePlaybackClock(
+                        playback.currentTime,
+                        playback.duration,
+                        false,
+                      )
+                    }
                     className="hidden"
                   />
                 </div>
@@ -226,10 +250,26 @@ export function MediaPlayerOverlay() {
                   playsInline
                   onTimeUpdate={(e) => {
                     const el = e.currentTarget;
-                    updatePlaybackClock(el.currentTime, el.duration || 0, !el.paused);
+                    updatePlaybackClock(
+                      el.currentTime,
+                      el.duration || 0,
+                      !el.paused,
+                    );
                   }}
-                  onPlay={() => updatePlaybackClock(playback.currentTime, playback.duration, true)}
-                  onPause={() => updatePlaybackClock(playback.currentTime, playback.duration, false)}
+                  onPlay={() =>
+                    updatePlaybackClock(
+                      playback.currentTime,
+                      playback.duration,
+                      true,
+                    )
+                  }
+                  onPause={() =>
+                    updatePlaybackClock(
+                      playback.currentTime,
+                      playback.duration,
+                      false,
+                    )
+                  }
                   className="h-full w-full object-contain bg-black"
                 />
               ) : (
@@ -260,7 +300,11 @@ export function MediaPlayerOverlay() {
                   <input
                     type="range"
                     min={0}
-                    max={playback.duration > 0 ? Math.floor(playback.duration) : 100}
+                    max={
+                      playback.duration > 0
+                        ? Math.floor(playback.duration)
+                        : 100
+                    }
                     value={Math.floor(playback.currentTime)}
                     onChange={(e) => seekTo(Number(e.target.value))}
                     className="pihub-slider flex-1"
@@ -287,7 +331,7 @@ export function MediaPlayerOverlay() {
                     type="button"
                     onClick={togglePlayPause}
                     className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-transform hover:scale-105 active:scale-95 focus-ring"
-                    aria-label={playback.isPlaying ? 'Pause' : 'Play'}
+                    aria-label={playback.isPlaying ? "Pause" : "Play"}
                   >
                     {playback.isPlaying ? (
                       <Pause className="h-5 w-5 fill-current" />
@@ -326,7 +370,7 @@ export function MediaPlayerOverlay() {
                         −
                       </button>
                       <span className="w-10 text-center font-mono text-xs tabular-nums">
-                        {playback.subtitleOffsetSec > 0 ? '+' : ''}
+                        {playback.subtitleOffsetSec > 0 ? "+" : ""}
                         {playback.subtitleOffsetSec.toFixed(1)}s
                       </span>
                       <button
@@ -346,7 +390,7 @@ export function MediaPlayerOverlay() {
                     type="button"
                     onClick={toggleMute}
                     className="flex h-11 w-11 items-center justify-center rounded-xl text-white/80 hover:bg-white/10 hover:text-white focus-ring"
-                    aria-label={playback.muted ? 'Unmute' : 'Mute'}
+                    aria-label={playback.muted ? "Unmute" : "Mute"}
                   >
                     {playback.muted || playback.volume === 0 ? (
                       <VolumeX className="h-5 w-5" />
@@ -388,10 +432,14 @@ export function MediaPlayerOverlay() {
                 className="h-11 w-16 shrink-0 rounded-lg object-cover"
               />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[var(--fg)]">{media.title}</p>
+                <p className="truncate text-sm font-semibold text-[var(--fg)]">
+                  {media.title}
+                </p>
                 <p className="truncate text-xs text-[var(--fg-muted)]">
                   {media.channel || media.source}
-                  {sleepRemainingMin !== null ? ` · Sleep ${sleepRemainingMin}m` : ''}
+                  {sleepRemainingMin !== null
+                    ? ` · Sleep ${sleepRemainingMin}m`
+                    : ""}
                 </p>
               </div>
             </button>
@@ -401,7 +449,7 @@ export function MediaPlayerOverlay() {
                 type="button"
                 onClick={togglePlayPause}
                 className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)] text-white hover:opacity-90 focus-ring"
-                aria-label={playback.isPlaying ? 'Pause' : 'Play'}
+                aria-label={playback.isPlaying ? "Pause" : "Play"}
               >
                 {playback.isPlaying ? (
                   <Pause className="h-4 w-4 fill-current" />
@@ -413,9 +461,13 @@ export function MediaPlayerOverlay() {
                 type="button"
                 onClick={toggleMute}
                 className="hidden h-11 w-11 items-center justify-center rounded-xl text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)] sm:flex focus-ring"
-                aria-label={playback.muted ? 'Unmute' : 'Mute'}
+                aria-label={playback.muted ? "Unmute" : "Mute"}
               >
-                {playback.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                {playback.muted ? (
+                  <VolumeX className="h-4 w-4" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
               </button>
               <button
                 type="button"

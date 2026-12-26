@@ -1,25 +1,26 @@
 export type AppRoute =
-  | 'home'
-  | 'youtube'
-  | 'ard'
-  | 'browser'
-  | 'library'
-  | 'files'
-  | 'torrents'
-  | 'remote'
-  | 'plugins'
-  | 'settings';
+  | "home"
+  | "youtube"
+  | "ard"
+  | "browser"
+  | "library"
+  | "files"
+  | "torrents"
+  | "remote"
+  | "plugins"
+  | "settings";
 
-export type ThemePreset = 'obsidian' | 'emerald' | 'amber' | 'cobalt' | 'daylight';
+export type ThemePreset =
+  "obsidian" | "emerald" | "amber" | "cobalt" | "daylight";
 
-export type MediaSource = 'local' | 'youtube' | 'ard' | 'stream';
+export type MediaSource = "local" | "youtube" | "ard" | "stream";
 
 export interface MediaItem {
   id: string;
   title: string;
   subtitle?: string;
   source: MediaSource;
-  mediaType: 'video' | 'audio';
+  mediaType: "video" | "audio";
   url: string;
   youtubeId?: string;
   coverUrl?: string;
@@ -62,7 +63,7 @@ export interface BrowserBookmark {
   id: string;
   title: string;
   url: string;
-  category: 'Streaming' | 'Broadcast' | 'Video' | 'Web';
+  category: "Streaming" | "Broadcast" | "Video" | "Web";
   drmProtected?: boolean;
   note?: string;
 }
@@ -82,7 +83,7 @@ export interface FileEntry {
   size: number;
   modifiedAt: string;
   extension: string;
-  mediaType: 'video' | 'audio' | 'image' | 'subtitle' | 'other';
+  mediaType: "video" | "audio" | "image" | "subtitle" | "other";
 }
 
 export interface ShareConfig {
@@ -98,7 +99,7 @@ export interface ShareConfig {
   sharedFolders: string[];
 }
 
-export type TorrentStatus = 'downloading' | 'seeding' | 'paused' | 'completed';
+export type TorrentStatus = "downloading" | "seeding" | "paused" | "completed";
 
 export interface TorrentItem {
   id: string;
@@ -123,10 +124,10 @@ export interface PluginManifest {
   description: string;
   version: string;
   author: string;
-  category: 'Playback' | 'Interface' | 'Shortcuts' | 'Automation';
+  category: "Playback" | "Interface" | "Shortcuts" | "Automation";
   enabled: boolean;
   builtIn: boolean;
-  hookSlot: 'home-tile' | 'player-tool' | 'overlay' | 'settings';
+  hookSlot: "home-tile" | "player-tool" | "overlay" | "settings";
   config: Record<string, string | number | boolean>;
   shortcutUrl?: string;
 }
@@ -136,7 +137,7 @@ export interface PiHubSettings {
   themePreset: ThemePreset;
   customAccent: string;
   darkMode: boolean;
-  density: 'touch' | 'tv';
+  density: "touch" | "tv";
   startupRoute: AppRoute;
   autoFullscreen: boolean;
   resumeLastMedia: boolean;
@@ -189,20 +190,20 @@ export interface PlaybackState {
 
 export interface RemoteCommand {
   type:
-    | 'toggle-play'
-    | 'play'
-    | 'pause'
-    | 'seek'
-    | 'seek-relative'
-    | 'set-volume'
-    | 'toggle-mute'
-    | 'navigate'
-    | 'dpad'
-    | 'load-youtube'
-    | 'play-media'
-    | 'toggle-theater'
-    | 'set-sleep-timer'
-    | 'stop';
+    | "toggle-play"
+    | "play"
+    | "pause"
+    | "seek"
+    | "seek-relative"
+    | "set-volume"
+    | "toggle-mute"
+    | "navigate"
+    | "dpad"
+    | "load-youtube"
+    | "play-media"
+    | "toggle-theater"
+    | "set-sleep-timer"
+    | "stop";
   value?: unknown;
 }
 
@@ -230,7 +231,7 @@ export interface HardwareSnapshot {
   cpuCores: number;
   uptimeSec: number;
   loadAvg1m: number;
-  sensorSource: 'thermal-zone' | 'load-estimated';
+  sensorSource: "thermal-zone" | "load-estimated";
   cpuTempC: number;
   cpuLoadPct: number;
   ramTotalBytes: number;
@@ -250,7 +251,7 @@ export interface OfflineMediaRecord {
   id: string;
   title: string;
   folder: string;
-  mediaType: 'video' | 'audio';
+  mediaType: "video" | "audio";
   mimeType: string;
   sizeBytes: number;
   duration: number;
@@ -259,4 +260,3 @@ export interface OfflineMediaRecord {
   progress?: number;
   blob?: Blob;
 }
-

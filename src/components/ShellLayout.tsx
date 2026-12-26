@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Download,
   FolderOpen,
@@ -12,36 +12,44 @@ import {
   Smartphone,
   X,
   Youtube,
-} from 'lucide-react';
-import type { AppRoute } from '../types/pihub';
-import { usePiHub } from '../context/PiHubContext';
+} from "lucide-react";
+import type { AppRoute } from "../types/pihub";
+import { usePiHub } from "../context/PiHubContext";
 
-const ALL_NAV_ITEMS: Array<{ id: AppRoute; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'youtube', label: 'YouTube', icon: Youtube },
-  { id: 'ard', label: 'ARD', icon: Radio },
-  { id: 'browser', label: 'Browser', icon: Globe },
-  { id: 'library', label: 'Library', icon: HardDrive },
-  { id: 'files', label: 'Files', icon: FolderOpen },
-  { id: 'torrents', label: 'Torrents', icon: Download },
-  { id: 'remote', label: 'Remote', icon: Smartphone },
-  { id: 'plugins', label: 'Plugins', icon: Puzzle },
-  { id: 'settings', label: 'Settings', icon: Settings },
+const ALL_NAV_ITEMS: Array<{
+  id: AppRoute;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: "home", label: "Home", icon: Home },
+  { id: "youtube", label: "YouTube", icon: Youtube },
+  { id: "ard", label: "ARD", icon: Radio },
+  { id: "browser", label: "Browser", icon: Globe },
+  { id: "library", label: "Library", icon: HardDrive },
+  { id: "files", label: "Files", icon: FolderOpen },
+  { id: "torrents", label: "Torrents", icon: Download },
+  { id: "remote", label: "Remote", icon: Smartphone },
+  { id: "plugins", label: "Plugins", icon: Puzzle },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
 
 const TOP_BAR_LINKS: Array<{ id: AppRoute; label: string }> = [
-  { id: 'home', label: 'Home' },
-  { id: 'youtube', label: 'YouTube' },
-  { id: 'ard', label: 'ARD' },
-  { id: 'browser', label: 'Browser' },
-  { id: 'library', label: 'Library' },
+  { id: "home", label: "Home" },
+  { id: "youtube", label: "YouTube" },
+  { id: "ard", label: "ARD" },
+  { id: "browser", label: "Browser" },
+  { id: "library", label: "Library" },
 ];
 
-const MOBILE_PRIMARY: Array<{ id: AppRoute; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'youtube', label: 'YouTube', icon: Youtube },
-  { id: 'ard', label: 'ARD', icon: Radio },
-  { id: 'files', label: 'Files', icon: FolderOpen },
+const MOBILE_PRIMARY: Array<{
+  id: AppRoute;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: "home", label: "Home", icon: Home },
+  { id: "youtube", label: "YouTube", icon: Youtube },
+  { id: "ard", label: "ARD", icon: Radio },
+  { id: "files", label: "Files", icon: FolderOpen },
 ];
 
 export function ShellLayout({ children }: { children: React.ReactNode }) {
@@ -62,14 +70,17 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
         <div className="flex h-16 items-center px-6">
           <button
             type="button"
-            onClick={() => handleNav('home')}
+            onClick={() => handleNav("home")}
             className="font-display text-xl font-bold tracking-tight text-[var(--fg)] whitespace-nowrap shrink-0 focus-ring rounded"
           >
             Pi-Hub
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5" aria-label="Primary navigation">
+        <nav
+          className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5"
+          aria-label="Primary navigation"
+        >
           {ALL_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeRoute === item.id;
@@ -80,8 +91,8 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
                 onClick={() => handleNav(item.id)}
                 className={`flex min-h-[48px] w-full touch-manipulation items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
                   active
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)]'
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)]"
                 }`}
               >
                 <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -95,7 +106,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
           <p className="text-xs text-[var(--fg-muted)] tabular-nums">
             {playback.connectedRemotes > 0
               ? `${playback.connectedRemotes} remote paired`
-              : 'No remote paired'}
+              : "No remote paired"}
           </p>
         </div>
       </aside>
@@ -107,17 +118,20 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
           {/* Zone 1: Brand Title (single line) */}
           <button
             type="button"
-            onClick={() => handleNav('home')}
+            onClick={() => handleNav("home")}
             className="font-display text-lg font-bold tracking-tight text-[var(--fg)] whitespace-nowrap shrink-0 md:hidden focus-ring rounded"
           >
             Pi-Hub
           </button>
           <span className="hidden font-display text-base font-semibold tracking-tight text-[var(--fg)] whitespace-nowrap shrink-0 md:inline">
-            {ALL_NAV_ITEMS.find((i) => i.id === activeRoute)?.label ?? 'Home'}
+            {ALL_NAV_ITEMS.find((i) => i.id === activeRoute)?.label ?? "Home"}
           </span>
 
           {/* Zone 2: 5 Concise Single-Line Nav Links */}
-          <nav className="hidden items-center gap-6 md:flex" aria-label="Quick views">
+          <nav
+            className="hidden items-center gap-6 md:flex"
+            aria-label="Quick views"
+          >
             {TOP_BAR_LINKS.map((link) => {
               const active = activeRoute === link.id;
               return (
@@ -126,7 +140,9 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => handleNav(link.id)}
                   className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-ring rounded ${
-                    active ? 'text-[var(--fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                    active
+                      ? "text-[var(--fg)]"
+                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
                   }`}
                 >
                   {link.label}
@@ -142,7 +158,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center shrink-0">
             <button
               type="button"
-              onClick={() => handleNav('remote')}
+              onClick={() => handleNav("remote")}
               className="flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 md:h-10 md:text-sm focus-ring"
             >
               <Smartphone className="h-4 w-4" />
@@ -154,7 +170,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
         {/* Scrollable View Surface */}
         <main
           className={`flex-1 px-4 py-5 md:px-8 md:py-8 ${
-            hasMiniPlayer ? 'pb-36 md:pb-28' : 'pb-20 md:pb-12'
+            hasMiniPlayer ? "pb-36 md:pb-28" : "pb-20 md:pb-12"
           }`}
         >
           <div className="mx-auto w-full max-w-7xl">{children}</div>
@@ -175,7 +191,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => handleNav(item.id)}
               className={`flex h-full touch-manipulation flex-col items-center justify-center gap-0.5 text-[10px] font-medium focus-ring ${
-                active ? 'text-[var(--accent)]' : 'text-[var(--fg-muted)]'
+                active ? "text-[var(--accent)]" : "text-[var(--fg-muted)]"
               }`}
             >
               <Icon className="h-5 w-5" />
@@ -187,9 +203,17 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
           type="button"
           onClick={() => setMoreSheetOpen(true)}
           className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium focus-ring ${
-            moreSheetOpen || ['browser', 'library', 'torrents', 'remote', 'plugins', 'settings'].includes(activeRoute)
-              ? 'text-[var(--accent)]'
-              : 'text-[var(--fg-muted)]'
+            moreSheetOpen ||
+            [
+              "browser",
+              "library",
+              "torrents",
+              "remote",
+              "plugins",
+              "settings",
+            ].includes(activeRoute)
+              ? "text-[var(--accent)]"
+              : "text-[var(--fg-muted)]"
           }`}
         >
           <Menu className="h-5 w-5" />
@@ -230,8 +254,8 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
                     onClick={() => handleNav(item.id)}
                     className={`flex min-h-[72px] flex-col items-center justify-center gap-2 rounded-2xl border text-xs font-medium transition-colors ${
                       active
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)]'
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                        : "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)]"
                     }`}
                   >
                     <Icon className="h-5 w-5" />

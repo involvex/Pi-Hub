@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ChevronDown,
@@ -18,10 +18,10 @@ import {
   Volume2,
   VolumeX,
   Youtube,
-} from 'lucide-react';
-import { usePiHub } from '../context/PiHubContext';
-import { SafeImage } from '../components/SafeImage';
-import { copyText, formatDuration } from '../utils/format';
+} from "lucide-react";
+import { usePiHub } from "../context/PiHubContext";
+import { SafeImage } from "../components/SafeImage";
+import { copyText, formatDuration } from "../utils/format";
 
 export function RemoteView() {
   const {
@@ -34,8 +34,8 @@ export function RemoteView() {
     notify,
   } = usePiHub();
 
-  const [qrUrl, setQrUrl] = useState('');
-  const [ytInput, setYtInput] = useState('');
+  const [qrUrl, setQrUrl] = useState("");
+  const [ytInput, setYtInput] = useState("");
 
   const remoteUrl = network
     ? `${network.origin}/remote?session=${encodeURIComponent(sessionCode)}`
@@ -54,14 +54,17 @@ export function RemoteView() {
   const handleCastYouTube = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ytInput.trim()) return;
-    sendRemoteCommand({ type: 'load-youtube', value: ytInput.trim() });
-    setYtInput('');
-    notify('Sent YouTube video to TV screen.', 'success');
+    sendRemoteCommand({ type: "load-youtube", value: ytInput.trim() });
+    setYtInput("");
+    notify("Sent YouTube video to TV screen.", "success");
   };
 
   const handleCopy = async () => {
     const ok = await copyText(remoteUrl);
-    notify(ok ? 'Remote link copied.' : 'Could not copy link.', ok ? 'success' : 'error');
+    notify(
+      ok ? "Remote link copied." : "Could not copy link.",
+      ok ? "success" : "error",
+    );
   };
 
   const media = playback.activeMedia;
@@ -72,19 +75,21 @@ export function RemoteView() {
       <div className="flex items-center gap-3.5 border-b border-[var(--border)] pb-4">
         <SafeImage
           src={media?.coverUrl}
-          alt={media?.title || 'Nothing playing'}
+          alt={media?.title || "Nothing playing"}
           className="h-14 w-20 shrink-0 rounded-xl object-cover"
         />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-semibold text-[var(--fg)]">
-            {media?.title || 'Pi-Hub Ready'}
+            {media?.title || "Pi-Hub Ready"}
           </p>
           <p className="truncate text-xs text-[var(--fg-muted)] tabular-nums">
-            {media ? `${media.channel || media.source} · ${formatDuration(playback.currentTime)}` : 'Select media or use launcher'}
+            {media
+              ? `${media.channel || media.source} · ${formatDuration(playback.currentTime)}`
+              : "Select media or use launcher"}
           </p>
         </div>
         <span className="text-xs font-medium text-[var(--fg-muted)]">
-          {wsConnected ? 'Synced' : 'Connecting'}
+          {wsConnected ? "Synced" : "Connecting"}
         </span>
       </div>
 
@@ -92,7 +97,9 @@ export function RemoteView() {
       <div className="grid grid-cols-3 items-center gap-3">
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'seek-relative', value: -10 })}
+          onClick={() =>
+            sendRemoteCommand({ type: "seek-relative", value: -10 })
+          }
           className="flex h-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] active:scale-95 focus-ring"
           aria-label="Back 10 seconds"
         >
@@ -100,9 +107,9 @@ export function RemoteView() {
         </button>
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'toggle-play' })}
+          onClick={() => sendRemoteCommand({ type: "toggle-play" })}
           className="flex h-16 items-center justify-center rounded-2xl bg-[var(--accent)] text-white shadow-lg active:scale-95 focus-ring"
-          aria-label={playback.isPlaying ? 'Pause' : 'Play'}
+          aria-label={playback.isPlaying ? "Pause" : "Play"}
         >
           {playback.isPlaying ? (
             <Pause className="h-7 w-7 fill-current" />
@@ -112,7 +119,9 @@ export function RemoteView() {
         </button>
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'seek-relative', value: 10 })}
+          onClick={() =>
+            sendRemoteCommand({ type: "seek-relative", value: 10 })
+          }
           className="flex h-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] active:scale-95 focus-ring"
           aria-label="Forward 10 seconds"
         >
@@ -125,7 +134,7 @@ export function RemoteView() {
         <div />
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'dpad', value: 'up' })}
+          onClick={() => sendRemoteCommand({ type: "dpad", value: "up" })}
           aria-label="Up / Volume Up"
           className="flex h-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] active:bg-[var(--surface-elevated)] focus-ring"
         >
@@ -135,7 +144,7 @@ export function RemoteView() {
 
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'dpad', value: 'left' })}
+          onClick={() => sendRemoteCommand({ type: "dpad", value: "left" })}
           aria-label="Left / Back 10s"
           className="flex h-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] active:bg-[var(--surface-elevated)] focus-ring"
         >
@@ -143,14 +152,14 @@ export function RemoteView() {
         </button>
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'dpad', value: 'ok' })}
+          onClick={() => sendRemoteCommand({ type: "dpad", value: "ok" })}
           className="flex h-14 items-center justify-center rounded-2xl bg-[var(--surface-elevated)] font-display text-sm font-bold text-[var(--fg)] active:bg-[var(--accent)] active:text-white focus-ring"
         >
           OK
         </button>
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'dpad', value: 'right' })}
+          onClick={() => sendRemoteCommand({ type: "dpad", value: "right" })}
           aria-label="Right / Forward 10s"
           className="flex h-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] active:bg-[var(--surface-elevated)] focus-ring"
         >
@@ -159,7 +168,7 @@ export function RemoteView() {
 
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'dpad', value: 'back' })}
+          onClick={() => sendRemoteCommand({ type: "dpad", value: "back" })}
           aria-label="Back"
           className="flex h-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] active:text-[var(--fg)] focus-ring"
         >
@@ -167,7 +176,7 @@ export function RemoteView() {
         </button>
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'dpad', value: 'down' })}
+          onClick={() => sendRemoteCommand({ type: "dpad", value: "down" })}
           aria-label="Down / Volume Down"
           className="flex h-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] active:bg-[var(--surface-elevated)] focus-ring"
         >
@@ -175,7 +184,7 @@ export function RemoteView() {
         </button>
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'dpad', value: 'home' })}
+          onClick={() => sendRemoteCommand({ type: "dpad", value: "home" })}
           aria-label="Home"
           className="flex h-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] active:text-[var(--fg)] focus-ring"
         >
@@ -187,18 +196,27 @@ export function RemoteView() {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => sendRemoteCommand({ type: 'toggle-mute' })}
-          aria-label={playback.muted ? 'Unmute' : 'Mute'}
+          onClick={() => sendRemoteCommand({ type: "toggle-mute" })}
+          aria-label={playback.muted ? "Unmute" : "Mute"}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] focus-ring"
         >
-          {playback.muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          {playback.muted ? (
+            <VolumeX className="h-5 w-5" />
+          ) : (
+            <Volume2 className="h-5 w-5" />
+          )}
         </button>
         <input
           type="range"
           min={0}
           max={100}
           value={playback.muted ? 0 : playback.volume}
-          onChange={(e) => sendRemoteCommand({ type: 'set-volume', value: Number(e.target.value) })}
+          onChange={(e) =>
+            sendRemoteCommand({
+              type: "set-volume",
+              value: Number(e.target.value),
+            })
+          }
           className="pihub-slider flex-1"
           aria-label="TV Volume"
         />
@@ -210,17 +228,19 @@ export function RemoteView() {
       {/* Quick App Switch */}
       <div className="grid grid-cols-4 gap-2">
         {[
-          { id: 'youtube', label: 'YT', icon: Youtube },
-          { id: 'ard', label: 'ARD', icon: Radio },
-          { id: 'browser', label: 'Web', icon: Globe },
-          { id: 'library', label: 'Lib', icon: HardDrive },
+          { id: "youtube", label: "YT", icon: Youtube },
+          { id: "ard", label: "ARD", icon: Radio },
+          { id: "browser", label: "Web", icon: Globe },
+          { id: "library", label: "Lib", icon: HardDrive },
         ].map((app) => {
           const Icon = app.icon;
           return (
             <button
               key={app.id}
               type="button"
-              onClick={() => sendRemoteCommand({ type: 'navigate', value: app.id })}
+              onClick={() =>
+                sendRemoteCommand({ type: "navigate", value: app.id })
+              }
               className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[11px] font-medium text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--fg)] focus-ring"
             >
               <Icon className="h-4 w-4" />
@@ -268,7 +288,8 @@ export function RemoteView() {
           Mobile Remote
         </h1>
         <p className="mt-1 text-sm text-[var(--fg-muted)]">
-          Scan the QR code with your phone—or open the link in another tab—to control Pi-Hub live over WebSocket.
+          Scan the QR code with your phone—or open the link in another tab—to
+          control Pi-Hub live over WebSocket.
         </p>
       </div>
 
@@ -288,12 +309,15 @@ export function RemoteView() {
               Pair Your Phone
             </p>
             <p className="mt-1 text-xs text-[var(--fg-muted)] tabular-nums">
-              Session <span className="font-mono">{sessionCode}</span> · {playback.connectedRemotes} connected
+              Session <span className="font-mono">{sessionCode}</span> ·{" "}
+              {playback.connectedRemotes} connected
             </p>
           </div>
 
           <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-left">
-            <code className="flex-1 truncate text-xs text-[var(--fg)]">{remoteUrl}</code>
+            <code className="flex-1 truncate text-xs text-[var(--fg)]">
+              {remoteUrl}
+            </code>
             <button
               type="button"
               onClick={handleCopy}

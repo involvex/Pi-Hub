@@ -1,16 +1,17 @@
-import { useState } from 'react';
-import { Plus, Puzzle, Trash2 } from 'lucide-react';
-import type { PluginManifest } from '../types/pihub';
-import { usePiHub } from '../context/PiHubContext';
+import { useState } from "react";
+import { Plus, Puzzle, Trash2 } from "lucide-react";
+import type { PluginManifest } from "../types/pihub";
+import { usePiHub } from "../context/PiHubContext";
 
 export function PluginsView() {
   const { state, updatePlugin, installPlugin, deletePlugin } = usePiHub();
   const [showCreator, setShowCreator] = useState(false);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [author, setAuthor] = useState('');
-  const [hookSlot, setHookSlot] = useState<PluginManifest['hookSlot']>('home-tile');
-  const [shortcutUrl, setShortcutUrl] = useState('');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [author, setAuthor] = useState("");
+  const [hookSlot, setHookSlot] =
+    useState<PluginManifest["hookSlot"]>("home-tile");
+  const [shortcutUrl, setShortcutUrl] = useState("");
 
   if (!state) return null;
 
@@ -19,17 +20,17 @@ export function PluginsView() {
     const ok = await installPlugin({
       name,
       description,
-      author: author || 'Local Author',
-      category: 'Shortcuts',
+      author: author || "Local Author",
+      category: "Shortcuts",
       hookSlot,
       shortcutUrl: shortcutUrl || undefined,
       config: { label: name },
     });
     if (ok) {
-      setName('');
-      setDescription('');
-      setAuthor('');
-      setShortcutUrl('');
+      setName("");
+      setDescription("");
+      setAuthor("");
+      setShortcutUrl("");
       setShowCreator(false);
     }
   };
@@ -42,7 +43,8 @@ export function PluginsView() {
             Plugins & Extensions
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Enable built-in playback enhancements or register custom shortcut extensions that hook straight into Pi-Hub.
+            Enable built-in playback enhancements or register custom shortcut
+            extensions that hook straight into Pi-Hub.
           </p>
         </div>
 
@@ -61,7 +63,9 @@ export function PluginsView() {
           onSubmit={handleInstall}
           className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
         >
-          <h2 className="font-display text-base font-semibold">Create Extension Manifest</h2>
+          <h2 className="font-display text-base font-semibold">
+            Create Extension Manifest
+          </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
               type="text"
@@ -90,7 +94,9 @@ export function PluginsView() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <select
               value={hookSlot}
-              onChange={(e) => setHookSlot(e.target.value as PluginManifest['hookSlot'])}
+              onChange={(e) =>
+                setHookSlot(e.target.value as PluginManifest["hookSlot"])
+              }
               className="h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--fg)] focus-ring"
             >
               <option value="home-tile">Hook: Home Quick-Launch Tile</option>
@@ -135,7 +141,9 @@ export function PluginsView() {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Puzzle
                     className={`h-5 w-5 shrink-0 ${
-                      plugin.enabled ? 'text-[var(--accent)]' : 'text-[var(--fg-muted)]'
+                      plugin.enabled
+                        ? "text-[var(--accent)]"
+                        : "text-[var(--fg-muted)]"
                     }`}
                   />
                   <h3 className="truncate font-display text-base font-semibold text-[var(--fg)]">
@@ -159,14 +167,16 @@ export function PluginsView() {
             <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
               <button
                 type="button"
-                onClick={() => updatePlugin(plugin.id, { enabled: !plugin.enabled })}
+                onClick={() =>
+                  updatePlugin(plugin.id, { enabled: !plugin.enabled })
+                }
                 className={`h-10 rounded-xl px-4 text-xs font-semibold transition-colors focus-ring ${
                   plugin.enabled
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] hover:border-[var(--accent)]/60'
+                    ? "bg-[var(--accent)] text-white"
+                    : "border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] hover:border-[var(--accent)]/60"
                 }`}
               >
-                {plugin.enabled ? 'Enabled' : 'Enable'}
+                {plugin.enabled ? "Enabled" : "Enable"}
               </button>
 
               {!plugin.builtIn && (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronRight,
   Copy,
@@ -15,22 +15,22 @@ import {
   Terminal,
   Trash2,
   Upload,
-} from 'lucide-react';
-import type { FileEntry } from '../types/pihub';
-import { usePiHub } from '../context/PiHubContext';
-import { copyText, formatBytes, formatRelativeDate } from '../utils/format';
+} from "lucide-react";
+import type { FileEntry } from "../types/pihub";
+import { usePiHub } from "../context/PiHubContext";
+import { copyText, formatBytes, formatRelativeDate } from "../utils/format";
 
 export function FilesView() {
   const { state, network, updateShares, playMedia, notify } = usePiHub();
-  const [subTab, setSubTab] = useState<'browser' | 'lan' | 'sftp'>('browser');
-  const [currentPath, setCurrentPath] = useState('');
+  const [subTab, setSubTab] = useState<"browser" | "lan" | "sftp">("browser");
+  const [currentPath, setCurrentPath] = useState("");
   const [entries, setEntries] = useState<FileEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [newFolderName, setNewFolderName] = useState('');
+  const [newFolderName, setNewFolderName] = useState("");
   const [showNewFolder, setShowNewFolder] = useState(false);
   const [renamingPath, setRenamingPath] = useState<string | null>(null);
-  const [renameValue, setRenameValue] = useState('');
-  const [qrUrl, setQrUrl] = useState('');
+  const [renameValue, setRenameValue] = useState("");
+  const [qrUrl, setQrUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadDirectory = useCallback(async (dirPath: string) => {
@@ -38,7 +38,10 @@ export function FilesView() {
     try {
       const res = await fetch(`/api/files?path=${encodeURIComponent(dirPath)}`);
       if (res.ok) {
-        const data = (await res.json()) as { currentPath: string; entries: FileEntry[] };
+        const data = (await res.json()) as {
+          currentPath: string;
+          entries: FileEntry[];
+        };
         setCurrentPath(data.currentPath);
         setEntries(data.entries);
       }
@@ -48,7 +51,7 @@ export function FilesView() {
   }, []);
 
   useEffect(() => {
-    loadDirectory('');
+    loadDirectory("");
   }, [loadDirectory]);
 
   useEffect(() => {
@@ -68,33 +71,36 @@ export function FilesView() {
   const handleUpload = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     const formData = new FormData();
-    Array.from(fileList).forEach((f) => formData.append('files', f));
-    const res = await fetch(`/api/files/upload?dir=${encodeURIComponent(currentPath)}`, {
-      method: 'POST',
-      body: formData,
-    });
+    Array.from(fileList).forEach((f) => formData.append("files", f));
+    const res = await fetch(
+      `/api/files/upload?dir=${encodeURIComponent(currentPath)}`,
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
     if (res.ok) {
-      notify('Files uploaded to vault.', 'success');
+      notify("Files uploaded to vault.", "success");
       loadDirectory(currentPath);
     } else {
-      notify('Upload failed.', 'error');
+      notify("Upload failed.", "error");
     }
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleCreateFolder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFolderName.trim()) return;
-    const res = await fetch('/api/files/mkdir', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const res = await fetch("/api/files/mkdir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ parentPath: currentPath, name: newFolderName }),
     });
     if (res.ok) {
-      setNewFolderName('');
+      setNewFolderName("");
       setShowNewFolder(false);
       loadDirectory(currentPath);
-      notify('Folder created.', 'success');
+      notify("Folder created.", "success");
     }
   };
 
@@ -103,22 +109,25 @@ export function FilesView() {
       setRenamingPath(null);
       return;
     }
-    const res = await fetch('/api/files/rename', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const res = await fetch("/api/files/rename", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ relativePath, newName: renameValue }),
     });
     setRenamingPath(null);
     if (res.ok) {
       loadDirectory(currentPath);
-      notify('Item renamed.');
+      notify("Item renamed.");
     }
   };
 
   const handleDelete = async (entry: FileEntry) => {
-    const res = await fetch(`/api/files?path=${encodeURIComponent(entry.relativePath)}`, {
-      method: 'DELETE',
-    });
+    const res = await fetch(
+      `/api/files?path=${encodeURIComponent(entry.relativePath)}`,
+      {
+        method: "DELETE",
+      },
+    );
     if (res.ok) {
       loadDirectory(currentPath);
       notify(`Deleted ${entry.name}.`);
@@ -127,10 +136,15 @@ export function FilesView() {
 
   const handleCopy = async (text: string, label: string) => {
     const ok = await copyText(text);
-    notify(ok ? `Copied ${label}.` : 'Clipboard unavailable.', ok ? 'success' : 'error');
+    notify(
+      ok ? `Copied ${label}.` : "Clipboard unavailable.",
+      ok ? "success" : "error",
+    );
   };
 
-  const pathSegments = currentPath ? currentPath.split('/').filter(Boolean) : [];
+  const pathSegments = currentPath
+    ? currentPath.split("/").filter(Boolean)
+    : [];
   const smbUri = `smb://${network.primaryIp}/${shareConfig.smbName}`;
   const webdavUri = `${network.origin}/api/files`;
   const sftpUri = `sftp://${shareConfig.sftpUser}@${network.primaryIp}:${shareConfig.sftpPort}${shareConfig.sftpRoot}`;
@@ -144,16 +158,17 @@ export function FilesView() {
             Files, LAN & SFTP
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Manage your media vault, share folders over the local network, and configure SFTP access.
+            Manage your media vault, share folders over the local network, and
+            configure SFTP access.
           </p>
         </div>
 
         <div className="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
           {(
             [
-              { id: 'browser', label: 'File Browser', icon: Folder },
-              { id: 'lan', label: 'LAN Share', icon: Share2 },
-              { id: 'sftp', label: 'SFTP Access', icon: Terminal },
+              { id: "browser", label: "File Browser", icon: Folder },
+              { id: "lan", label: "LAN Share", icon: Share2 },
+              { id: "sftp", label: "SFTP Access", icon: Terminal },
             ] as const
           ).map((t) => {
             const Icon = t.icon;
@@ -164,7 +179,9 @@ export function FilesView() {
                 type="button"
                 onClick={() => setSubTab(t.id)}
                 className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
-                  active ? 'bg-[var(--accent)] text-white' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                  active
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -176,20 +193,23 @@ export function FilesView() {
       </div>
 
       {/* FILE BROWSER */}
-      {subTab === 'browser' && (
+      {subTab === "browser" && (
         <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 md:px-5">
-            <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Breadcrumbs">
+            <nav
+              className="flex flex-wrap items-center gap-1 text-sm"
+              aria-label="Breadcrumbs"
+            >
               <button
                 type="button"
-                onClick={() => loadDirectory('')}
+                onClick={() => loadDirectory("")}
                 className="font-mono text-xs font-medium text-[var(--fg)] hover:text-[var(--accent)]"
               >
                 pi-media
               </button>
               {pathSegments.map((seg, i) => {
-                const segPath = pathSegments.slice(0, i + 1).join('/');
+                const segPath = pathSegments.slice(0, i + 1).join("/");
                 return (
                   <span key={segPath} className="flex items-center gap-1">
                     <ChevronRight className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
@@ -268,16 +288,17 @@ export function FilesView() {
               {entries.map((entry) => {
                 const Icon = entry.isDirectory
                   ? Folder
-                  : entry.mediaType === 'video'
+                  : entry.mediaType === "video"
                     ? FileVideo
-                    : entry.mediaType === 'audio'
+                    : entry.mediaType === "audio"
                       ? FileAudio
                       : File;
-                const isPlayable = entry.mediaType === 'video' || entry.mediaType === 'audio';
+                const isPlayable =
+                  entry.mediaType === "video" || entry.mediaType === "audio";
                 const streamUrl = `/api/media/stream/${entry.relativePath
-                  .split('/')
+                  .split("/")
                   .map(encodeURIComponent)
-                  .join('/')}`;
+                  .join("/")}`;
 
                 return (
                   <div
@@ -287,7 +308,9 @@ export function FilesView() {
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Icon
                         className={`h-5 w-5 shrink-0 ${
-                          entry.isDirectory ? 'text-[var(--accent)]' : 'text-[var(--fg-muted)]'
+                          entry.isDirectory
+                            ? "text-[var(--accent)]"
+                            : "text-[var(--fg-muted)]"
                         }`}
                       />
                       {renamingPath === entry.relativePath ? (
@@ -321,10 +344,13 @@ export function FilesView() {
                             } else if (isPlayable) {
                               playMedia({
                                 id: `file-${entry.relativePath}`,
-                                title: entry.name.replace(/\.[^.]+$/, ''),
-                                subtitle: currentPath || 'Media Vault',
-                                source: 'local',
-                                mediaType: entry.mediaType === 'audio' ? 'audio' : 'video',
+                                title: entry.name.replace(/\.[^.]+$/, ""),
+                                subtitle: currentPath || "Media Vault",
+                                source: "local",
+                                mediaType:
+                                  entry.mediaType === "audio"
+                                    ? "audio"
+                                    : "video",
                                 url: streamUrl,
                                 duration: 0,
                                 sizeBytes: entry.size,
@@ -334,10 +360,14 @@ export function FilesView() {
                           }}
                           className="min-w-0 flex-1 text-left focus-ring rounded"
                         >
-                          <p className="truncate text-sm font-medium text-[var(--fg)]">{entry.name}</p>
+                          <p className="truncate text-sm font-medium text-[var(--fg)]">
+                            {entry.name}
+                          </p>
                           <p className="text-xs text-[var(--fg-muted)] tabular-nums">
-                            {entry.isDirectory ? 'Folder' : formatBytes(entry.size)} ·{' '}
-                            {formatRelativeDate(entry.modifiedAt)}
+                            {entry.isDirectory
+                              ? "Folder"
+                              : formatBytes(entry.size)}{" "}
+                            · {formatRelativeDate(entry.modifiedAt)}
                           </p>
                         </button>
                       )}
@@ -350,10 +380,11 @@ export function FilesView() {
                           onClick={() =>
                             playMedia({
                               id: `file-${entry.relativePath}`,
-                              title: entry.name.replace(/\.[^.]+$/, ''),
-                              subtitle: currentPath || 'Media Vault',
-                              source: 'local',
-                              mediaType: entry.mediaType === 'audio' ? 'audio' : 'video',
+                              title: entry.name.replace(/\.[^.]+$/, ""),
+                              subtitle: currentPath || "Media Vault",
+                              source: "local",
+                              mediaType:
+                                entry.mediaType === "audio" ? "audio" : "video",
                               url: streamUrl,
                               duration: 0,
                             })
@@ -402,57 +433,69 @@ export function FilesView() {
       )}
 
       {/* LAN FILE SHARING */}
-      {subTab === 'lan' && (
+      {subTab === "lan" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-5">
               <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
                 <div>
-                  <h2 className="font-display text-lg font-semibold">Local Network Protocols</h2>
+                  <h2 className="font-display text-lg font-semibold">
+                    Local Network Protocols
+                  </h2>
                   <p className="text-xs text-[var(--fg-muted)]">
-                    Share your Raspberry Pi vault with laptops, smart TVs, and phones on the same Wi-Fi.
+                    Share your Raspberry Pi vault with laptops, smart TVs, and
+                    phones on the same Wi-Fi.
                   </p>
                 </div>
-                <span className="font-mono text-xs text-[var(--fg-muted)]">{network.primaryIp}</span>
+                <span className="font-mono text-xs text-[var(--fg-muted)]">
+                  {network.primaryIp}
+                </span>
               </div>
 
               {[
                 {
-                  key: 'smbEnabled' as const,
-                  title: 'Samba (SMB / Windows & macOS Finder)',
+                  key: "smbEnabled" as const,
+                  title: "Samba (SMB / Windows & macOS Finder)",
                   uri: smbUri,
                   enabled: shareConfig.smbEnabled,
                 },
                 {
-                  key: 'webdavEnabled' as const,
-                  title: 'WebDAV / REST Vault Endpoint',
+                  key: "webdavEnabled" as const,
+                  title: "WebDAV / REST Vault Endpoint",
                   uri: webdavUri,
                   enabled: shareConfig.webdavEnabled,
                 },
                 {
-                  key: 'httpShareEnabled' as const,
-                  title: 'HTTP Media Streaming Portal',
+                  key: "httpShareEnabled" as const,
+                  title: "HTTP Media Streaming Portal",
                   uri: network.origin,
                   enabled: shareConfig.httpShareEnabled,
                 },
               ].map((row) => (
-                <div key={row.key} className="space-y-2 border-b border-[var(--border)] pb-4 last:border-0 last:pb-0">
+                <div
+                  key={row.key}
+                  className="space-y-2 border-b border-[var(--border)] pb-4 last:border-0 last:pb-0"
+                >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium text-[var(--fg)]">{row.title}</span>
+                    <span className="text-sm font-medium text-[var(--fg)]">
+                      {row.title}
+                    </span>
                     <button
                       type="button"
                       onClick={() => updateShares({ [row.key]: !row.enabled })}
                       className={`h-9 rounded-lg px-3.5 text-xs font-medium transition-colors ${
                         row.enabled
-                          ? 'bg-[var(--accent)] text-white'
-                          : 'border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]'
+                          ? "bg-[var(--accent)] text-white"
+                          : "border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]"
                       }`}
                     >
-                      {row.enabled ? 'Enabled' : 'Disabled'}
+                      {row.enabled ? "Enabled" : "Disabled"}
                     </button>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
-                    <code className="flex-1 truncate text-xs text-[var(--fg)]">{row.uri}</code>
+                    <code className="flex-1 truncate text-xs text-[var(--fg)]">
+                      {row.uri}
+                    </code>
                     <button
                       type="button"
                       onClick={() => handleCopy(row.uri, row.title)}
@@ -469,17 +512,21 @@ export function FilesView() {
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-base font-semibold">Shared Folders</h3>
+                  <h3 className="font-display text-base font-semibold">
+                    Shared Folders
+                  </h3>
                   <p className="text-xs text-[var(--fg-muted)]">
                     Toggle write protection across network mounts.
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => updateShares({ readOnly: !shareConfig.readOnly })}
+                  onClick={() =>
+                    updateShares({ readOnly: !shareConfig.readOnly })
+                  }
                   className="h-9 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-xs font-medium text-[var(--fg)]"
                 >
-                  {shareConfig.readOnly ? 'Read-Only' : 'Read & Write'}
+                  {shareConfig.readOnly ? "Read-Only" : "Read & Write"}
                 </button>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -496,7 +543,9 @@ export function FilesView() {
           </div>
 
           <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-            <h3 className="font-display text-base font-semibold">Open on Another Device</h3>
+            <h3 className="font-display text-base font-semibold">
+              Open on Another Device
+            </h3>
             <p className="mt-1 text-xs text-[var(--fg-muted)]">
               Scan to browse files from any phone or tablet on your network.
             </p>
@@ -509,32 +558,39 @@ export function FilesView() {
             ) : (
               <div className="mt-5 h-44 w-44 rounded-xl bg-[var(--surface-elevated)]" />
             )}
-            <p className="mt-4 font-mono text-xs text-[var(--fg-muted)] break-all">{network.origin}</p>
+            <p className="mt-4 font-mono text-xs text-[var(--fg-muted)] break-all">
+              {network.origin}
+            </p>
           </div>
         </div>
       )}
 
       {/* SFTP ACCESS */}
-      {subTab === 'sftp' && (
+      {subTab === "sftp" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
               <div>
-                <h2 className="font-display text-lg font-semibold">SFTP Service Configuration</h2>
+                <h2 className="font-display text-lg font-semibold">
+                  SFTP Service Configuration
+                </h2>
                 <p className="text-xs text-[var(--fg-muted)]">
-                  Connect FileZilla, Cyberduck, or terminal SFTP straight to your Pi vault.
+                  Connect FileZilla, Cyberduck, or terminal SFTP straight to
+                  your Pi vault.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => updateShares({ sftpEnabled: !shareConfig.sftpEnabled })}
+                onClick={() =>
+                  updateShares({ sftpEnabled: !shareConfig.sftpEnabled })
+                }
                 className={`h-9 rounded-lg px-3.5 text-xs font-medium ${
                   shareConfig.sftpEnabled
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]'
+                    ? "bg-[var(--accent)] text-white"
+                    : "border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]"
                 }`}
               >
-                {shareConfig.sftpEnabled ? 'Enabled' : 'Disabled'}
+                {shareConfig.sftpEnabled ? "Enabled" : "Disabled"}
               </button>
             </div>
 
@@ -555,7 +611,9 @@ export function FilesView() {
                   min={1}
                   max={65535}
                   value={shareConfig.sftpPort}
-                  onChange={(e) => updateShares({ sftpPort: Number(e.target.value) })}
+                  onChange={(e) =>
+                    updateShares({ sftpPort: Number(e.target.value) })
+                  }
                   className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 font-mono text-sm text-[var(--fg)] tabular-nums focus-ring"
                 />
               </label>
@@ -573,15 +631,19 @@ export function FilesView() {
           </div>
 
           <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <h2 className="font-display text-lg font-semibold">Quick Connect</h2>
+            <h2 className="font-display text-lg font-semibold">
+              Quick Connect
+            </h2>
 
             <div className="space-y-1.5">
               <span className="text-xs text-[var(--fg-muted)]">SFTP URI</span>
               <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5">
-                <code className="flex-1 truncate text-xs text-[var(--fg)]">{sftpUri}</code>
+                <code className="flex-1 truncate text-xs text-[var(--fg)]">
+                  {sftpUri}
+                </code>
                 <button
                   type="button"
-                  onClick={() => handleCopy(sftpUri, 'SFTP URI')}
+                  onClick={() => handleCopy(sftpUri, "SFTP URI")}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)]"
                 >
                   <Copy className="h-4 w-4" />
@@ -590,12 +652,16 @@ export function FilesView() {
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-xs text-[var(--fg-muted)]">Terminal Command</span>
+              <span className="text-xs text-[var(--fg-muted)]">
+                Terminal Command
+              </span>
               <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5">
-                <code className="flex-1 truncate text-xs text-[var(--fg)]">{sftpCmd}</code>
+                <code className="flex-1 truncate text-xs text-[var(--fg)]">
+                  {sftpCmd}
+                </code>
                 <button
                   type="button"
-                  onClick={() => handleCopy(sftpCmd, 'SFTP command')}
+                  onClick={() => handleCopy(sftpCmd, "SFTP command")}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)]"
                 >
                   <Copy className="h-4 w-4" />
@@ -604,7 +670,9 @@ export function FilesView() {
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-xs text-[var(--fg-muted)]">Host Key Fingerprint (Raspberry Pi OS setup)</span>
+              <span className="text-xs text-[var(--fg-muted)]">
+                Host Key Fingerprint (Raspberry Pi OS setup)
+              </span>
               <p className="break-all rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs text-[var(--fg-muted)]">
                 {network.sshFingerprint}
               </p>

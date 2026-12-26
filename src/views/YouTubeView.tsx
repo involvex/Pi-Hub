@@ -1,26 +1,33 @@
-import { useState } from 'react';
-import { Maximize2, Play, Plus, Trash2 } from 'lucide-react';
-import { usePiHub } from '../context/PiHubContext';
-import { SafeImage } from '../components/SafeImage';
-import { extractYouTubeIdClient, formatDuration } from '../utils/format';
+import { useState } from "react";
+import { Maximize2, Play, Plus, Trash2 } from "lucide-react";
+import { usePiHub } from "../context/PiHubContext";
+import { SafeImage } from "../components/SafeImage";
+import { extractYouTubeIdClient, formatDuration } from "../utils/format";
 
 export function YouTubeView() {
-  const { state, playMedia, addToYouTubeQueue, removeFromYouTubeQueue, notify } = usePiHub();
-  const [urlInput, setUrlInput] = useState('');
-  const [titleInput, setTitleInput] = useState('');
+  const {
+    state,
+    playMedia,
+    addToYouTubeQueue,
+    removeFromYouTubeQueue,
+    notify,
+  } = usePiHub();
+  const [urlInput, setUrlInput] = useState("");
+  const [titleInput, setTitleInput] = useState("");
   const [activeId, setActiveId] = useState<string>(
-    state?.youtubeQueue[0]?.youtubeId || 'ysz5S6PUM-U'
+    state?.youtubeQueue[0]?.youtubeId || "ysz5S6PUM-U",
   );
   const [submitting, setSubmitting] = useState(false);
 
   if (!state) return null;
 
-  const activeItem = state.youtubeQueue.find((q) => q.youtubeId === activeId) ?? null;
+  const activeItem =
+    state.youtubeQueue.find((q) => q.youtubeId === activeId) ?? null;
 
   const handlePlayInput = async (saveToQueue: boolean) => {
     const id = extractYouTubeIdClient(urlInput);
     if (!id) {
-      notify('Enter a valid YouTube link or 11-character video ID.', 'error');
+      notify("Enter a valid YouTube link or 11-character video ID.", "error");
       return;
     }
     setActiveId(id);
@@ -29,8 +36,8 @@ export function YouTubeView() {
       await addToYouTubeQueue(urlInput, titleInput || undefined);
       setSubmitting(false);
     }
-    setUrlInput('');
-    setTitleInput('');
+    setUrlInput("");
+    setTitleInput("");
   };
 
   return (
@@ -41,7 +48,8 @@ export function YouTubeView() {
             YouTube
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Privacy-enhanced embeds with reduced tracking and instant theater playback.
+            Privacy-enhanced embeds with reduced tracking and instant theater
+            playback.
           </p>
         </div>
       </div>
@@ -84,7 +92,7 @@ export function YouTubeView() {
           <iframe
             key={activeId}
             src={`https://www.youtube-nocookie.com/embed/${activeId}?rel=0&modestbranding=1`}
-            title={activeItem?.title || 'YouTube Embed'}
+            title={activeItem?.title || "YouTube Embed"}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
             className="h-full w-full border-0"
@@ -96,9 +104,11 @@ export function YouTubeView() {
               {activeItem?.title || `YouTube Video (${activeId})`}
             </h2>
             <p className="mt-0.5 text-xs text-[var(--fg-muted)] tabular-nums">
-              {activeItem?.channel || 'Embedded Stream'}
-              {activeItem?.duration ? ` · ${formatDuration(activeItem.duration)}` : ''}
-              {' · youtube-nocookie.com'}
+              {activeItem?.channel || "Embedded Stream"}
+              {activeItem?.duration
+                ? ` · ${formatDuration(activeItem.duration)}`
+                : ""}
+              {" · youtube-nocookie.com"}
             </p>
           </div>
           <button
@@ -108,15 +118,17 @@ export function YouTubeView() {
                 {
                   id: `yt-${activeId}`,
                   title: activeItem?.title || `YouTube (${activeId})`,
-                  source: 'youtube',
-                  mediaType: 'video',
+                  source: "youtube",
+                  mediaType: "video",
                   youtubeId: activeId,
                   url: `https://www.youtube-nocookie.com/embed/${activeId}`,
-                  coverUrl: activeItem?.coverUrl || `https://i.ytimg.com/vi/${activeId}/hqdefault.jpg`,
+                  coverUrl:
+                    activeItem?.coverUrl ||
+                    `https://i.ytimg.com/vi/${activeId}/hqdefault.jpg`,
                   duration: activeItem?.duration || 0,
-                  channel: activeItem?.channel || 'YouTube',
+                  channel: activeItem?.channel || "YouTube",
                 },
-                true
+                true,
               )
             }
             className="flex h-11 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-4 text-sm font-medium text-[var(--fg)] hover:border-[var(--accent)]/60 whitespace-nowrap shrink-0 focus-ring"
@@ -130,7 +142,9 @@ export function YouTubeView() {
       {/* Saved Queue */}
       <section className="space-y-4">
         <div className="flex items-end justify-between">
-          <h2 className="font-display text-xl font-semibold text-[var(--fg)]">Saved Queue</h2>
+          <h2 className="font-display text-xl font-semibold text-[var(--fg)]">
+            Saved Queue
+          </h2>
           <span className="text-xs text-[var(--fg-muted)] tabular-nums">
             {state.youtubeQueue.length} videos
           </span>
@@ -143,7 +157,9 @@ export function YouTubeView() {
               <article
                 key={item.id}
                 className={`group flex flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] transition-colors ${
-                  isSelected ? 'border-[var(--accent)]' : 'border-[var(--border)] hover:border-[var(--accent)]/50'
+                  isSelected
+                    ? "border-[var(--accent)]"
+                    : "border-[var(--border)] hover:border-[var(--accent)]/50"
                 }`}
               >
                 <button
@@ -160,7 +176,9 @@ export function YouTubeView() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   <span
                     className={`absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white backdrop-blur-sm ${
-                      isSelected ? 'bg-[var(--accent)]' : 'bg-black/70 group-hover:bg-[var(--accent)]'
+                      isSelected
+                        ? "bg-[var(--accent)]"
+                        : "bg-black/70 group-hover:bg-[var(--accent)]"
                     }`}
                   >
                     <Play className="h-4 w-4 fill-current translate-x-[1px]" />
@@ -177,7 +195,9 @@ export function YouTubeView() {
                     </h3>
                     <p className="mt-1 truncate text-xs text-[var(--fg-muted)] tabular-nums">
                       {item.channel}
-                      {item.duration > 0 ? ` · ${formatDuration(item.duration)}` : ''}
+                      {item.duration > 0
+                        ? ` · ${formatDuration(item.duration)}`
+                        : ""}
                     </p>
                   </button>
                   <button

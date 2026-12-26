@@ -1,20 +1,28 @@
-import { useState } from 'react';
-import { Download, Pause, Play, Plus, Trash2 } from 'lucide-react';
-import type { TorrentStatus } from '../types/pihub';
-import { usePiHub } from '../context/PiHubContext';
-import { formatBytes, formatRate } from '../utils/format';
+import { useState } from "react";
+import { Download, Pause, Play, Plus, Trash2 } from "lucide-react";
+import type { TorrentStatus } from "../types/pihub";
+import { usePiHub } from "../context/PiHubContext";
+import { formatBytes, formatRate } from "../utils/format";
 
 export function TorrentsView() {
-  const { state, addTorrent, updateTorrentStatus, deleteTorrent, updateSettings } = usePiHub();
-  const [filter, setFilter] = useState<'all' | TorrentStatus>('all');
-  const [source, setSource] = useState('');
-  const [name, setName] = useState('');
-  const [targetFolder, setTargetFolder] = useState('Movies');
+  const {
+    state,
+    addTorrent,
+    updateTorrentStatus,
+    deleteTorrent,
+    updateSettings,
+  } = usePiHub();
+  const [filter, setFilter] = useState<"all" | TorrentStatus>("all");
+  const [source, setSource] = useState("");
+  const [name, setName] = useState("");
+  const [targetFolder, setTargetFolder] = useState("Movies");
   const [showAdd, setShowAdd] = useState(false);
 
   if (!state) return null;
 
-  const filtered = state.torrents.filter((t) => filter === 'all' || t.status === filter);
+  const filtered = state.torrents.filter(
+    (t) => filter === "all" || t.status === filter,
+  );
   const totalDown = state.torrents.reduce((s, t) => s + t.downloadRateBps, 0);
   const totalUp = state.torrents.reduce((s, t) => s + t.uploadRateBps, 0);
 
@@ -22,8 +30,8 @@ export function TorrentsView() {
     e.preventDefault();
     const ok = await addTorrent({ source, name, targetFolder });
     if (ok) {
-      setSource('');
-      setName('');
+      setSource("");
+      setName("");
       setShowAdd(false);
     }
   };
@@ -36,7 +44,8 @@ export function TorrentsView() {
             Torrent Client
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Queue magnet links and .torrent transfers directly into your Pi-Hub media folders.
+            Queue magnet links and .torrent transfers directly into your Pi-Hub
+            media folders.
           </p>
         </div>
 
@@ -107,7 +116,8 @@ export function TorrentsView() {
           <div className="flex items-center justify-between text-xs">
             <span className="text-[var(--fg-muted)]">Download Limit</span>
             <span className="font-mono text-[var(--fg)] tabular-nums">
-              {formatRate(state.settings.globalDownloadLimitKbps * 1024)} max · {formatRate(totalDown)} active
+              {formatRate(state.settings.globalDownloadLimitKbps * 1024)} max ·{" "}
+              {formatRate(totalDown)} active
             </span>
           </div>
           <input
@@ -116,7 +126,11 @@ export function TorrentsView() {
             max={50000}
             step={500}
             value={state.settings.globalDownloadLimitKbps}
-            onChange={(e) => updateSettings({ globalDownloadLimitKbps: Number(e.target.value) })}
+            onChange={(e) =>
+              updateSettings({
+                globalDownloadLimitKbps: Number(e.target.value),
+              })
+            }
             className="pihub-slider w-full"
           />
         </div>
@@ -125,7 +139,8 @@ export function TorrentsView() {
           <div className="flex items-center justify-between text-xs">
             <span className="text-[var(--fg-muted)]">Upload Limit</span>
             <span className="font-mono text-[var(--fg)] tabular-nums">
-              {formatRate(state.settings.globalUploadLimitKbps * 1024)} max · {formatRate(totalUp)} active
+              {formatRate(state.settings.globalUploadLimitKbps * 1024)} max ·{" "}
+              {formatRate(totalUp)} active
             </span>
           </div>
           <input
@@ -134,7 +149,9 @@ export function TorrentsView() {
             max={20000}
             step={100}
             value={state.settings.globalUploadLimitKbps}
-            onChange={(e) => updateSettings({ globalUploadLimitKbps: Number(e.target.value) })}
+            onChange={(e) =>
+              updateSettings({ globalUploadLimitKbps: Number(e.target.value) })
+            }
             className="pihub-slider w-full"
           />
         </div>
@@ -142,7 +159,9 @@ export function TorrentsView() {
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
-        {(['all', 'downloading', 'seeding', 'paused', 'completed'] as const).map((tab) => {
+        {(
+          ["all", "downloading", "seeding", "paused", "completed"] as const
+        ).map((tab) => {
           const active = filter === tab;
           return (
             <button
@@ -151,8 +170,8 @@ export function TorrentsView() {
               onClick={() => setFilter(tab)}
               className={`min-h-[40px] rounded-xl px-4 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 focus-ring ${
                 active
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                  ? "bg-[var(--accent)] text-white"
+                  : "border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
               }`}
             >
               {tab}
@@ -166,12 +185,17 @@ export function TorrentsView() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 text-center">
             <Download className="h-8 w-8 text-[var(--fg-muted)] opacity-50" />
-            <p className="mt-3 text-sm text-[var(--fg-muted)]">No transfers in this view.</p>
+            <p className="mt-3 text-sm text-[var(--fg-muted)]">
+              No transfers in this view.
+            </p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {filtered.map((t) => (
-              <div key={t.id} className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5">
+              <div
+                key={t.id}
+                className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5"
+              >
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="truncate font-display text-base font-semibold text-[var(--fg)]">
@@ -185,23 +209,31 @@ export function TorrentsView() {
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
                     <div
                       className={`h-full transition-all ${
-                        t.status === 'paused' ? 'bg-[var(--fg-muted)]' : 'bg-[var(--accent)]'
+                        t.status === "paused"
+                          ? "bg-[var(--fg-muted)]"
+                          : "bg-[var(--accent)]"
                       }`}
                       style={{ width: `${Math.min(100, t.progress)}%` }}
                     />
                   </div>
 
                   <p className="font-mono text-xs text-[var(--fg-muted)] tabular-nums">
-                    {formatBytes(t.downloadedBytes)} / {formatBytes(t.sizeBytes)} · /{t.targetFolder} · Seeds{' '}
+                    {formatBytes(t.downloadedBytes)} /{" "}
+                    {formatBytes(t.sizeBytes)} · /{t.targetFolder} · Seeds{" "}
                     {t.seeds} · Peers {t.peers} · Ratio {t.ratio.toFixed(2)}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {t.status === 'paused' ? (
+                  {t.status === "paused" ? (
                     <button
                       type="button"
-                      onClick={() => updateTorrentStatus(t.id, t.progress >= 100 ? 'seeding' : 'downloading')}
+                      onClick={() =>
+                        updateTorrentStatus(
+                          t.id,
+                          t.progress >= 100 ? "seeding" : "downloading",
+                        )
+                      }
                       aria-label={`Resume ${t.name}`}
                       className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] hover:border-[var(--accent)]"
                     >
@@ -210,7 +242,7 @@ export function TorrentsView() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => updateTorrentStatus(t.id, 'paused')}
+                      onClick={() => updateTorrentStatus(t.id, "paused")}
                       aria-label={`Pause ${t.name}`}
                       className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] hover:border-[var(--accent)]"
                     >
@@ -233,7 +265,9 @@ export function TorrentsView() {
       </div>
 
       <p className="text-xs text-[var(--fg-muted)]">
-        On Raspberry Pi OS, connect Pi-Hub&apos;s transfer queue directly to a local Transmission or WebTorrent daemon to bind live BitTorrent peer sockets inside <code className="font-mono">/srv/pi-hub/media</code>.
+        On Raspberry Pi OS, connect Pi-Hub&apos;s transfer queue directly to a
+        local Transmission or WebTorrent daemon to bind live BitTorrent peer
+        sockets inside <code className="font-mono">/srv/pi-hub/media</code>.
       </p>
     </div>
   );

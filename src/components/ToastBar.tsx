@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import { usePiHub } from '../context/PiHubContext';
+import { X } from "lucide-react";
+import { usePiHub } from "../context/PiHubContext";
 
 export function ToastBar() {
   const { toasts, dismissToast } = usePiHub();
@@ -12,11 +12,11 @@ export function ToastBar() {
           key={toast.id}
           role="status"
           className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur-md transition-all ${
-            toast.tone === 'error'
-              ? 'border-rose-500/40 bg-[#1a1014]/95 text-rose-100'
-              : toast.tone === 'success'
-                ? 'border-emerald-500/40 bg-[#0d1914]/95 text-emerald-100'
-                : 'border-[var(--border)] bg-[var(--surface-elevated)]/95 text-[var(--fg)]'
+            toast.tone === "error"
+              ? "border-rose-500/40 bg-[#1a1014]/95 text-rose-100"
+              : toast.tone === "success"
+                ? "border-emerald-500/40 bg-[#0d1914]/95 text-emerald-100"
+                : "border-[var(--border)] bg-[var(--surface-elevated)]/95 text-[var(--fg)]"
           }`}
         >
           <span className="font-medium">{toast.message}</span>

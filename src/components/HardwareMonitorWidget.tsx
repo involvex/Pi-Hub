@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Cpu, HardDrive, MemoryStick, Thermometer } from 'lucide-react';
-import type { HardwareSample, HardwareSnapshot } from '../types/pihub';
-import { formatBytes } from '../utils/format';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Cpu, HardDrive, MemoryStick, Thermometer } from "lucide-react";
+import type { HardwareSample, HardwareSnapshot } from "../types/pihub";
+import { formatBytes } from "../utils/format";
 
-type RangeKey = '1m' | '5m' | '15m';
+type RangeKey = "1m" | "5m" | "15m";
 
 function formatUptime(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -18,17 +18,17 @@ function formatUptime(seconds: number): string {
 function formatClock(ts: number): string {
   return new Date(ts).toLocaleTimeString([], {
     hour12: false,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
   });
 }
 
 function getTempStatus(tempC: number): { label: string; className: string } {
-  if (tempC >= 75) return { label: 'High', className: 'text-rose-400' };
-  if (tempC >= 62) return { label: 'Warm', className: 'text-amber-400' };
-  if (tempC >= 45) return { label: 'Optimal', className: 'text-emerald-400' };
-  return { label: 'Cool', className: 'text-sky-400' };
+  if (tempC >= 75) return { label: "High", className: "text-rose-400" };
+  if (tempC >= 62) return { label: "Warm", className: "text-amber-400" };
+  if (tempC >= 45) return { label: "Optimal", className: "text-emerald-400" };
+  return { label: "Cool", className: "text-sky-400" };
 }
 
 interface InteractiveAreaChartProps {
@@ -62,7 +62,12 @@ function InteractiveAreaChart({
   const padBottom = 6;
 
   const computed = useMemo(() => {
-    const list = samples.length >= 2 ? samples : samples.length === 1 ? [samples[0], samples[0]] : [];
+    const list =
+      samples.length >= 2
+        ? samples
+        : samples.length === 1
+          ? [samples[0], samples[0]]
+          : [];
     if (list.length === 0) return null;
 
     const span = Math.max(1, maxVal - minVal);
@@ -70,11 +75,17 @@ function InteractiveAreaChart({
       const x = padX + (idx / (list.length - 1)) * (width - padX * 2);
       const raw = valueAccessor(sample);
       const clamped = Math.min(maxVal, Math.max(minVal, raw));
-      const y = padTop + (1 - (clamped - minVal) / span) * (height - padTop - padBottom);
+      const y =
+        padTop +
+        (1 - (clamped - minVal) / span) * (height - padTop - padBottom);
       return { x, y, raw, sample };
     });
 
-    const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const linePath = pts
+      .map(
+        (p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`,
+      )
+      .join(" ");
     const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${height - padBottom} L ${pts[0].x.toFixed(1)} ${height - padBottom} Z`;
     return { pts, linePath, areaPath };
   }, [samples, valueAccessor, minVal, maxVal]);
@@ -82,7 +93,10 @@ function InteractiveAreaChart({
   const handlePointer = (clientX: number) => {
     if (!svgRef.current || !computed || computed.pts.length === 0) return;
     const rect = svgRef.current.getBoundingClientRect();
-    const relX = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    const relX = Math.max(
+      0,
+      Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)),
+    );
     const idx = Math.round(relX * (computed.pts.length - 1));
     setHoverIdx(idx);
   };
@@ -95,8 +109,9 @@ function InteractiveAreaChart({
     );
   }
 
-  const gradId = `pihub-grad-${label.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}`;
-  const activePt = hoverIdx !== null && computed.pts[hoverIdx] ? computed.pts[hoverIdx] : null;
+  const gradId = `pihub-grad-${label.replace(/[^a-zA-Z0-9]/g, "").toLowerCase()}`;
+  const activePt =
+    hoverIdx !== null && computed.pts[hoverIdx] ? computed.pts[hoverIdx] : null;
 
   return (
     <div className="relative">
@@ -104,11 +119,15 @@ function InteractiveAreaChart({
         {activePt ? (
           <>
             <span className="font-mono text-[var(--fg)]">
-              {activePt.raw.toFixed(unit === '°C' ? 1 : 1)}
+              {activePt.raw.toFixed(unit === "°C" ? 1 : 1)}
               {unit}
-              {secondaryFormatter ? ` · ${secondaryFormatter(activePt.sample)}` : ''}
+              {secondaryFormatter
+                ? ` · ${secondaryFormatter(activePt.sample)}`
+                : ""}
             </span>
-            <span className="font-mono">{formatClock(activePt.sample.timestamp)}</span>
+            <span className="font-mono">
+              {formatClock(activePt.sample.timestamp)}
+            </span>
           </>
         ) : (
           <>
@@ -192,8 +211,12 @@ function InteractiveAreaChart({
   );
 }
 
-export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () => void }) {
-  const [range, setRange] = useState<RangeKey>('5m');
+export function HardwareMonitorWidget({
+  onOpenLibrary,
+}: {
+  onOpenLibrary?: () => void;
+}) {
+  const [range, setRange] = useState<RangeKey>("5m");
   const [snapshot, setSnapshot] = useState<HardwareSnapshot | null>(null);
   const [historyByRange, setHistoryByRange] = useState<HardwareSample[]>([]);
 
@@ -216,17 +239,20 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
 
   // Subscribe to real-time SSE telemetry updates every 2s
   useEffect(() => {
-    const source = new EventSource('/api/system/stream');
+    const source = new EventSource("/api/system/stream");
     source.onmessage = (ev) => {
       try {
         const next = JSON.parse(ev.data) as HardwareSnapshot;
         setSnapshot(next);
-        const cutoffMs = range === '1m' ? 60_000 : range === '15m' ? 900_000 : 300_000;
+        const cutoffMs =
+          range === "1m" ? 60_000 : range === "15m" ? 900_000 : 300_000;
         const now = Date.now();
         setHistoryByRange((prev) => {
           const latestSample = next.history[next.history.length - 1];
           if (!latestSample) return prev;
-          const alreadyHas = prev.length > 0 && prev[prev.length - 1].timestamp === latestSample.timestamp;
+          const alreadyHas =
+            prev.length > 0 &&
+            prev[prev.length - 1].timestamp === latestSample.timestamp;
           const merged = alreadyHas ? prev : [...prev, latestSample];
           return merged.filter((s) => now - s.timestamp <= cutoffMs);
         });
@@ -243,8 +269,12 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
     return (
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-[var(--fg)]">Hardware Monitor</h2>
-          <span className="text-xs text-[var(--fg-muted)]">Connecting to system sensors…</span>
+          <h2 className="font-display text-xl font-semibold text-[var(--fg)]">
+            Hardware Monitor
+          </h2>
+          <span className="text-xs text-[var(--fg-muted)]">
+            Connecting to system sensors…
+          </span>
         </div>
       </section>
     );
@@ -253,7 +283,9 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
   const tempStatus = getTempStatus(snapshot.cpuTempC);
   const ringRadius = 38;
   const ringCircumference = 2 * Math.PI * ringRadius;
-  const diskOffset = ringCircumference * (1 - Math.min(100, Math.max(0, snapshot.diskUsedPct)) / 100);
+  const diskOffset =
+    ringCircumference *
+    (1 - Math.min(100, Math.max(0, snapshot.diskUsedPct)) / 100);
   const topFolders = snapshot.folderBreakdown.slice(0, 4);
 
   return (
@@ -264,13 +296,13 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
             Hardware Monitor
           </h2>
           <p className="mt-0.5 text-xs text-[var(--fg-muted)] font-mono tabular-nums">
-            {snapshot.hostname} · {snapshot.platform} {snapshot.arch} · {snapshot.cpuCores} cores · Up{' '}
-            {formatUptime(snapshot.uptimeSec)}
+            {snapshot.hostname} · {snapshot.platform} {snapshot.arch} ·{" "}
+            {snapshot.cpuCores} cores · Up {formatUptime(snapshot.uptimeSec)}
           </p>
         </div>
 
         <div className="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
-          {(['1m', '5m', '15m'] as const).map((key) => {
+          {(["1m", "5m", "15m"] as const).map((key) => {
             const active = range === key;
             return (
               <button
@@ -279,8 +311,8 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
                 onClick={() => setRange(key)}
                 className={`min-h-[38px] min-w-[48px] rounded-lg px-3 text-xs font-semibold tabular-nums transition-colors touch-manipulation focus-ring ${
                   active
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
                 }`}
               >
                 {key}
@@ -303,7 +335,9 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
                 <span className="font-display text-3xl font-bold tracking-tight text-[var(--fg)] tabular-nums">
                   {snapshot.cpuTempC.toFixed(1)}°C
                 </span>
-                <span className={`text-xs font-semibold ${tempStatus.className}`}>
+                <span
+                  className={`text-xs font-semibold ${tempStatus.className}`}
+                >
                   {tempStatus.label}
                 </span>
               </div>
@@ -314,7 +348,9 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
                 <span>{snapshot.cpuLoadPct}%</span>
               </p>
               <p className="mt-1 text-[11px] text-[var(--fg-muted)]">
-                {snapshot.sensorSource === 'thermal-zone' ? 'Thermal zone' : 'Load est.'}
+                {snapshot.sensorSource === "thermal-zone"
+                  ? "Thermal zone"
+                  : "Load est."}
               </p>
             </div>
           </div>
@@ -324,7 +360,7 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
             valueAccessor={(s) => s.cpuTempC}
             minVal={30}
             maxVal={85}
-            strokeColor={snapshot.cpuTempC >= 70 ? '#fb7185' : 'var(--accent)'}
+            strokeColor={snapshot.cpuTempC >= 70 ? "#fb7185" : "var(--accent)"}
             unit="°C"
             label="CPU Temperature"
             secondaryFormatter={(s) => `Load ${s.cpuLoadPct}%`}
@@ -346,8 +382,12 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
               </div>
             </div>
             <div className="text-right font-mono text-xs tabular-nums">
-              <p className="text-[var(--fg)]">{formatBytes(snapshot.ramUsedBytes)}</p>
-              <p className="mt-1 text-[var(--fg-muted)]">of {formatBytes(snapshot.ramTotalBytes)}</p>
+              <p className="text-[var(--fg)]">
+                {formatBytes(snapshot.ramUsedBytes)}
+              </p>
+              <p className="mt-1 text-[var(--fg-muted)]">
+                of {formatBytes(snapshot.ramTotalBytes)}
+              </p>
             </div>
           </div>
 
@@ -378,7 +418,8 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
                 <span className="text-xs text-[var(--fg-muted)]">used</span>
               </div>
               <p className="mt-1 font-mono text-xs text-[var(--fg-muted)] tabular-nums">
-                {formatBytes(snapshot.diskFreeBytes)} free of {formatBytes(snapshot.diskTotalBytes)}
+                {formatBytes(snapshot.diskFreeBytes)} free of{" "}
+                {formatBytes(snapshot.diskTotalBytes)}
               </p>
             </div>
 
@@ -397,7 +438,9 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
                   cy="48"
                   r={ringRadius}
                   fill="none"
-                  stroke={snapshot.diskUsedPct >= 90 ? '#fb7185' : 'var(--accent)'}
+                  stroke={
+                    snapshot.diskUsedPct >= 90 ? "#fb7185" : "var(--accent)"
+                  }
                   strokeWidth="8"
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
@@ -409,7 +452,9 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
                 <span className="font-mono text-xs font-semibold text-[var(--fg)] tabular-nums">
                   {formatBytes(snapshot.mediaVaultBytes)}
                 </span>
-                <span className="text-[10px] text-[var(--fg-muted)]">Vault</span>
+                <span className="text-[10px] text-[var(--fg-muted)]">
+                  Vault
+                </span>
               </div>
             </div>
           </div>
@@ -423,7 +468,9 @@ export function HardwareMonitorWidget({ onOpenLibrary }: { onOpenLibrary?: () =>
                   onClick={onOpenLibrary}
                   className="flex items-center justify-between gap-2 rounded-lg py-1 text-left hover:text-[var(--accent)] transition-colors focus-ring"
                 >
-                  <span className="truncate text-[var(--fg-muted)]">{f.name}</span>
+                  <span className="truncate text-[var(--fg-muted)]">
+                    {f.name}
+                  </span>
                   <span className="font-mono text-[var(--fg)] tabular-nums shrink-0">
                     {f.fileCount}
                   </span>

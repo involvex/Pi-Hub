@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,9 +12,9 @@ import {
   ShieldOff,
   Trash2,
   X,
-} from 'lucide-react';
-import type { BrowserTab } from '../types/pihub';
-import { usePiHub } from '../context/PiHubContext';
+} from "lucide-react";
+import type { BrowserTab } from "../types/pihub";
+import { usePiHub } from "../context/PiHubContext";
 
 interface PreviewResult {
   url: string;
@@ -28,24 +28,31 @@ interface PreviewResult {
 }
 
 export function BrowserView() {
-  const { state, updateSettings, addBookmark, removeBookmark, playMedia, notify } = usePiHub();
+  const {
+    state,
+    updateSettings,
+    addBookmark,
+    removeBookmark,
+    playMedia,
+    notify,
+  } = usePiHub();
   const [tabs, setTabs] = useState<BrowserTab[]>([
     {
-      id: 'tab-1',
-      title: 'New Tab',
-      url: '',
+      id: "tab-1",
+      title: "New Tab",
+      url: "",
       history: [],
       historyIndex: -1,
     },
   ]);
-  const [activeTabId, setActiveTabId] = useState('tab-1');
-  const [addressInput, setAddressInput] = useState('');
+  const [activeTabId, setActiveTabId] = useState("tab-1");
+  const [addressInput, setAddressInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [bookmarkFormOpen, setBookmarkFormOpen] = useState(false);
-  const [bmTitle, setBmTitle] = useState('');
-  const [bmUrl, setBmUrl] = useState('');
+  const [bmTitle, setBmTitle] = useState("");
+  const [bmUrl, setBmUrl] = useState("");
 
   if (!state) return null;
 
@@ -59,16 +66,20 @@ export function BrowserView() {
       setErrorMsg(null);
       return;
     }
-    const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const normalized = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
     setAddressInput(normalized);
     setLoading(true);
     setErrorMsg(null);
 
     try {
-      const res = await fetch(`/api/browser/preview?url=${encodeURIComponent(normalized)}`);
+      const res = await fetch(
+        `/api/browser/preview?url=${encodeURIComponent(normalized)}`,
+      );
       const data = (await res.json()) as PreviewResult & { error?: string };
       if (!res.ok) {
-        setErrorMsg(data.error || 'Could not load URL.');
+        setErrorMsg(data.error || "Could not load URL.");
         setPreview(null);
         return;
       }
@@ -86,13 +97,13 @@ export function BrowserView() {
             history: nextHistory,
             historyIndex: pushHistory ? nextHistory.length - 1 : t.historyIndex,
           };
-        })
+        }),
       );
       if (data.blockedRequests?.length) {
         notify(`Blocked ${data.blockedRequests.length} ad/tracker domains.`);
       }
     } catch {
-      setErrorMsg('Server preview proxy could not reach this address.');
+      setErrorMsg("Server preview proxy could not reach this address.");
       setPreview(null);
     } finally {
       setLoading(false);
@@ -104,7 +115,9 @@ export function BrowserView() {
     const prevIdx = activeTab.historyIndex - 1;
     const targetUrl = activeTab.history[prevIdx];
     setTabs((prev) =>
-      prev.map((t) => (t.id === activeTab.id ? { ...t, historyIndex: prevIdx } : t))
+      prev.map((t) =>
+        t.id === activeTab.id ? { ...t, historyIndex: prevIdx } : t,
+      ),
     );
     loadUrl(targetUrl, false);
   };
@@ -114,26 +127,39 @@ export function BrowserView() {
     const nextIdx = activeTab.historyIndex + 1;
     const targetUrl = activeTab.history[nextIdx];
     setTabs((prev) =>
-      prev.map((t) => (t.id === activeTab.id ? { ...t, historyIndex: nextIdx } : t))
+      prev.map((t) =>
+        t.id === activeTab.id ? { ...t, historyIndex: nextIdx } : t,
+      ),
     );
     loadUrl(targetUrl, false);
   };
 
   const handleNewTab = () => {
     const id = `tab-${Date.now()}`;
-    setTabs((prev) => [...prev, { id, title: 'New Tab', url: '', history: [], historyIndex: -1 }]);
+    setTabs((prev) => [
+      ...prev,
+      { id, title: "New Tab", url: "", history: [], historyIndex: -1 },
+    ]);
     setActiveTabId(id);
-    setAddressInput('');
+    setAddressInput("");
     setPreview(null);
     setErrorMsg(null);
   };
 
   const handleCloseTab = (id: string) => {
     if (tabs.length === 1) {
-      setAddressInput('');
+      setAddressInput("");
       setPreview(null);
-      setTabs([{ id: 'tab-1', title: 'New Tab', url: '', history: [], historyIndex: -1 }]);
-      setActiveTabId('tab-1');
+      setTabs([
+        {
+          id: "tab-1",
+          title: "New Tab",
+          url: "",
+          history: [],
+          historyIndex: -1,
+        },
+      ]);
+      setActiveTabId("tab-1");
       return;
     }
     const remaining = tabs.filter((t) => t.id !== id);
@@ -149,10 +175,14 @@ export function BrowserView() {
 
   const handleAddBookmark = async (e: React.FormEvent) => {
     e.preventDefault();
-    const ok = await addBookmark({ title: bmTitle, url: bmUrl, category: 'Streaming' });
+    const ok = await addBookmark({
+      title: bmTitle,
+      url: bmUrl,
+      category: "Streaming",
+    });
     if (ok) {
-      setBmTitle('');
-      setBmUrl('');
+      setBmTitle("");
+      setBmUrl("");
       setBookmarkFormOpen(false);
     }
   };
@@ -165,7 +195,8 @@ export function BrowserView() {
             Web Browser
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Browse video sites with built-in tracker blocking and DRM kiosk handoff for Amazon Prime Video.
+            Browse video sites with built-in tracker blocking and DRM kiosk
+            handoff for Amazon Prime Video.
           </p>
         </div>
 
@@ -174,13 +205,18 @@ export function BrowserView() {
           onClick={() => updateSettings({ adBlockerEnabled: !adBlockerOn })}
           className={`flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
             adBlockerOn
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)]'
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+              : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)]"
           }`}
         >
-          {adBlockerOn ? <Shield className="h-4 w-4" /> : <ShieldOff className="h-4 w-4" />}
+          {adBlockerOn ? (
+            <Shield className="h-4 w-4" />
+          ) : (
+            <ShieldOff className="h-4 w-4" />
+          )}
           <span className="tabular-nums">
-            Ad Blocker {adBlockerOn ? 'On' : 'Off'} · {state.adBlockStats.blockedTotal.toLocaleString()} blocked
+            Ad Blocker {adBlockerOn ? "On" : "Off"} ·{" "}
+            {state.adBlockStats.blockedTotal.toLocaleString()} blocked
           </span>
         </button>
       </div>
@@ -196,8 +232,8 @@ export function BrowserView() {
                 key={tab.id}
                 className={`flex min-w-[120px] max-w-[200px] items-center justify-between gap-2 rounded-t-xl border-x border-t px-3 py-2 text-xs font-medium transition-colors ${
                   active
-                    ? 'border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
-                    : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                    ? "border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]"
+                    : "border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]"
                 }`}
               >
                 <button
@@ -265,7 +301,7 @@ export function BrowserView() {
             aria-label="Reload"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] focus-ring"
           >
-            <RotateCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <RotateCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
 
           <input
@@ -299,13 +335,15 @@ export function BrowserView() {
             <div className="space-y-6">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
                 <div className="min-w-0">
-                  <p className="font-mono text-xs text-[var(--fg-muted)]">{preview.hostname}</p>
+                  <p className="font-mono text-xs text-[var(--fg-muted)]">
+                    {preview.hostname}
+                  </p>
                   <h2 className="mt-1 font-display text-xl font-semibold text-[var(--fg)]">
                     {preview.title}
                   </h2>
                   {preview.blockedRequests.length > 0 && (
                     <p className="mt-2 text-xs text-emerald-400">
-                      Blocked trackers: {preview.blockedRequests.join(', ')}
+                      Blocked trackers: {preview.blockedRequests.join(", ")}
                     </p>
                   )}
                 </div>
@@ -316,7 +354,11 @@ export function BrowserView() {
                   className="flex h-11 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white hover:opacity-90 whitespace-nowrap shrink-0 focus-ring"
                 >
                   <ExternalLink className="h-4 w-4" />
-                  <span>{preview.drmProtected ? 'Open Kiosk Window' : 'Open External'}</span>
+                  <span>
+                    {preview.drmProtected
+                      ? "Open Kiosk Window"
+                      : "Open External"}
+                  </span>
                 </a>
               </div>
 
@@ -326,7 +368,9 @@ export function BrowserView() {
                     Protected DRM Streaming Platform
                   </h3>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--fg-muted)]">
-                    {preview.summary} On Raspberry Pi OS, Pi-Hub launches this site with Chromium Widevine support and your ad-block hosts list active at the system level.
+                    {preview.summary} On Raspberry Pi OS, Pi-Hub launches this
+                    site with Chromium Widevine support and your ad-block hosts
+                    list active at the system level.
                   </p>
                 </div>
               ) : preview.videos.length > 0 ? (
@@ -344,8 +388,8 @@ export function BrowserView() {
                             id: `web-${vUrl.slice(-16)}`,
                             title: preview.title,
                             subtitle: preview.hostname,
-                            source: 'stream',
-                            mediaType: 'video',
+                            source: "stream",
+                            mediaType: "video",
                             url: vUrl,
                             duration: 0,
                           })
@@ -353,7 +397,9 @@ export function BrowserView() {
                         className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 text-left hover:border-[var(--accent)] focus-ring"
                       >
                         <Play className="h-5 w-5 shrink-0 text-[var(--accent)]" />
-                        <span className="truncate font-mono text-xs text-[var(--fg)]">{vUrl}</span>
+                        <span className="truncate font-mono text-xs text-[var(--fg)]">
+                          {vUrl}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -371,10 +417,12 @@ export function BrowserView() {
               ) : (
                 <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 space-y-3">
                   <p className="text-sm leading-relaxed text-[var(--fg)]">
-                    {preview.summary || 'This website restricts embedded framing inside other apps.'}
+                    {preview.summary ||
+                      "This website restricts embedded framing inside other apps."}
                   </p>
                   <p className="text-xs text-[var(--fg-muted)]">
-                    Click “Open External” above to view and play media in a standalone window.
+                    Click “Open External” above to view and play media in a
+                    standalone window.
                   </p>
                 </div>
               )}
@@ -435,7 +483,7 @@ export function BrowserView() {
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-xs text-[var(--fg-muted)]">
                           {bm.category}
-                          {bm.drmProtected ? ' · DRM Kiosk' : ''}
+                          {bm.drmProtected ? " · DRM Kiosk" : ""}
                         </p>
                         <button
                           type="button"
@@ -450,7 +498,9 @@ export function BrowserView() {
                         {bm.title}
                       </h3>
                       {bm.note && (
-                        <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">{bm.note}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">
+                          {bm.note}
+                        </p>
                       )}
                     </div>
 
