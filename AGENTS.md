@@ -34,11 +34,13 @@ Use npm only. Do not add Bun lockfiles or Bun scripts.
 - `vite` currently expects esbuild `^0.27` or `^0.28`; keep the root esbuild range aligned so `npm install` succeeds
 - Android PWA install needs the HTTPS origin; accept the self-signed warning first
 - YouTube watch pages cannot be iframed; the browser view must detect a video ID and use `YouTubePlayer`
+- YouTube embeds need a Referer; keep `Referrer-Policy: strict-origin-when-cross-origin`
+- Demo queue IDs `jfKfPfyJRdk`, `ysz5S6PUM-U`, and `xRPjKQtRXR8` are unavailable and get migrated on load
 - `data/` and `pi-media/` are gitignored runtime folders
 
 ## Current work
 
-YouTube IFrame player, npm-only Pi setup, self-signed HTTPS, and Android PWA install.
+YouTube embed playback, dead demo video IDs, npm-only Pi setup, self-signed HTTPS, and Android PWA install.
 
 ## Learned preferences
 

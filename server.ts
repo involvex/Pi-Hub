@@ -129,8 +129,8 @@ function createDefaultState(): PiHubState {
         subtitle: "Observatory Dispatch · 4K HDR",
         source: "youtube",
         mediaType: "video",
-        youtubeId: "ysz5S6PUM-U",
-        url: "https://www.youtube-nocookie.com/embed/ysz5S6PUM-U",
+        youtubeId: "eRsGyueVLvQ",
+        url: "https://www.youtube-nocookie.com/embed/eRsGyueVLvQ",
         coverUrl: HERO_IMG,
         duration: 1840,
         progress: 640,
@@ -161,8 +161,8 @@ function createDefaultState(): PiHubState {
         subtitle: "Live Earth View · Ambient",
         source: "youtube",
         mediaType: "video",
-        youtubeId: "xRPjKQtRXR8",
-        url: "https://www.youtube-nocookie.com/embed/xRPjKQtRXR8",
+        youtubeId: "R6MlUcmOul8",
+        url: "https://www.youtube-nocookie.com/embed/R6MlUcmOul8",
         coverUrl: SPACE_IMG,
         duration: 3600,
         progress: 890,
@@ -175,10 +175,10 @@ function createDefaultState(): PiHubState {
     youtubeQueue: [
       {
         id: "yt-1",
-        youtubeId: "jfKfPfyJRdk",
-        title: "Evening Analog Lo-Fi & Study Beats",
-        channel: "Lofi Girl",
-        duration: 0,
+        youtubeId: "aqz-KE-bpKQ",
+        title: "Big Buck Bunny",
+        channel: "Blender",
+        duration: 634,
         coverUrl: SYNTH_IMG,
         addedAt: new Date().toISOString(),
       },
@@ -193,10 +193,10 @@ function createDefaultState(): PiHubState {
       },
       {
         id: "yt-3",
-        youtubeId: "ysz5S6PUM-U",
-        title: "Nordic Fjords & Atmospheric Soundscape",
-        channel: "Scenic Cinema",
-        duration: 1840,
+        youtubeId: "eRsGyueVLvQ",
+        title: "Sintel",
+        channel: "Blender",
+        duration: 888,
         coverUrl: HERO_IMG,
         addedAt: new Date().toISOString(),
       },
@@ -211,10 +211,10 @@ function createDefaultState(): PiHubState {
       },
       {
         id: "yt-5",
-        youtubeId: "xRPjKQtRXR8",
-        title: "Earth from Orbit — Continuous HD Feed",
-        channel: "Space Stream",
-        duration: 3600,
+        youtubeId: "R6MlUcmOul8",
+        title: "Tears of Steel",
+        channel: "Blender",
+        duration: 734,
         coverUrl: SPACE_IMG,
         addedAt: new Date().toISOString(),
       },
@@ -428,6 +428,69 @@ async function ensureDirectories() {
   }
 }
 
+const STALE_YOUTUBE_IDS: Record<
+  string,
+  { youtubeId: string; title: string; channel: string; duration: number }
+> = {
+  jfKfPfyJRdk: {
+    youtubeId: "aqz-KE-bpKQ",
+    title: "Big Buck Bunny",
+    channel: "Blender",
+    duration: 634,
+  },
+  "ysz5S6PUM-U": {
+    youtubeId: "eRsGyueVLvQ",
+    title: "Sintel",
+    channel: "Blender",
+    duration: 888,
+  },
+  xRPjKQtRXR8: {
+    youtubeId: "R6MlUcmOul8",
+    title: "Tears of Steel",
+    channel: "Blender",
+    duration: 734,
+  },
+};
+
+function replaceStaleYouTubeId(youtubeId: string | undefined): string | undefined {
+  if (!youtubeId) return youtubeId;
+  return STALE_YOUTUBE_IDS[youtubeId]?.youtubeId ?? youtubeId;
+}
+
+function migrateStaleYouTubeEntries(next: PiHubState): boolean {
+  let changed = false;
+  next.youtubeQueue = next.youtubeQueue.map((item) => {
+    const replacement = STALE_YOUTUBE_IDS[item.youtubeId];
+    if (!replacement) return item;
+    changed = true;
+    return {
+      ...item,
+      youtubeId: replacement.youtubeId,
+      title: replacement.title,
+      channel: replacement.channel,
+      duration: replacement.duration,
+      coverUrl: `https://i.ytimg.com/vi/${replacement.youtubeId}/hqdefault.jpg`,
+    };
+  });
+  next.continueWatching = next.continueWatching.map((item) => {
+    const currentId = item.youtubeId;
+    const replacementId = replaceStaleYouTubeId(currentId);
+    if (!currentId || !replacementId || replacementId === currentId) return item;
+    const replacement = STALE_YOUTUBE_IDS[currentId];
+    changed = true;
+    return {
+      ...item,
+      youtubeId: replacementId,
+      url: `https://www.youtube-nocookie.com/embed/${replacementId}`,
+      title: replacement?.title ?? item.title,
+      channel: replacement?.channel ?? item.channel,
+      duration: replacement?.duration ?? item.duration,
+      coverUrl: `https://i.ytimg.com/vi/${replacementId}/hqdefault.jpg`,
+    };
+  });
+  return changed;
+}
+
 async function loadState() {
   await ensureDirectories();
   try {
@@ -454,6 +517,9 @@ async function loadState() {
         : defaults.plugins,
       adBlockStats: parsed.adBlockStats ?? defaults.adBlockStats,
     };
+    if (migrateStaleYouTubeEntries(state)) {
+      await saveState();
+    }
   } catch {
     state = createDefaultState();
     await saveState();
@@ -815,6 +881,10 @@ async function startServer() {
 
   const app = express();
   app.set("trust proxy", 1);
+  app.use((_req, res, next) => {
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    next();
+  });
   app.use(express.json({ limit: "2mb" }));
 
   const server = http.createServer(app);

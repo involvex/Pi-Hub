@@ -17,7 +17,7 @@ export function YouTubeView() {
   const [urlInput, setUrlInput] = useState("");
   const [titleInput, setTitleInput] = useState("");
   const [activeId, setActiveId] = useState<string>(
-    state?.youtubeQueue[0]?.youtubeId || "ysz5S6PUM-U",
+    state?.youtubeQueue[0]?.youtubeId || "LXb3EKWsInQ",
   );
   const [submitting, setSubmitting] = useState(false);
 
@@ -113,7 +113,7 @@ export function YouTubeView() {
               {activeItem?.duration
                 ? ` · ${formatDuration(activeItem.duration)}`
                 : ""}
-              {" · youtube-nocookie.com"}
+              {" · YouTube embed"}
             </p>
           </div>
           <button

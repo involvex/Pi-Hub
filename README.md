@@ -35,7 +35,7 @@ Override ports with `PORT` and `HTTPS_PORT`.
 
 ## YouTube
 
-Playback uses the free YouTube IFrame Player API. No Google Cloud project or API key is required.
+Playback uses the free YouTube IFrame Player API and official `/embed` URLs. No Google Cloud project or API key is required. YouTube watch pages cannot be iframed; some videos also disable embedding and must be opened on YouTube.
 
 ## Other scripts
 

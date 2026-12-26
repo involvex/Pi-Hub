@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ExternalLink } from "lucide-react";
 import { usePiHub } from "../context/PiHubContext";
 import {
   loadYouTubeIframeApi,
@@ -12,6 +13,24 @@ interface YouTubePlayerProps {
   startSeconds?: number;
   attachControls?: boolean;
   className?: string;
+}
+
+function youtubeErrorMessage(code: number): string {
+  switch (code) {
+    case 2:
+      return "That YouTube video ID is invalid.";
+    case 5:
+      return "The YouTube player could not play this video.";
+    case 100:
+      return "This YouTube video is unavailable or private.";
+    case 101:
+    case 150:
+      return "The video owner disabled playback on other sites.";
+    case 153:
+      return "YouTube blocked this embed because the page did not identify itself.";
+    default:
+      return "This YouTube video could not be played here.";
+  }
 }
 
 export function YouTubePlayer({
@@ -66,15 +85,19 @@ export function YouTubePlayer({
                 "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen",
               );
               iframe.setAttribute("allowfullscreen", "true");
+              iframe.setAttribute(
+                "referrerpolicy",
+                "strict-origin-when-cross-origin",
+              );
               iframe.className = "h-full w-full border-0";
               iframeElRef.current = iframe;
               if (attachControls) {
                 youtubeIframeRef.current = iframe;
               }
             },
-            onError: () => {
+            onError: (event) => {
               if (!cancelled) {
-                setError("This YouTube video cannot be played in the embed player.");
+                setError(youtubeErrorMessage(event.data));
               }
             },
           },
@@ -121,12 +144,23 @@ export function YouTubePlayer({
     return undefined;
   }, [attachControls, youtubeIframeRef, videoId]);
 
+  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+
   return (
     <div className={`relative bg-black ${className}`}>
       <div ref={hostRef} className="h-full w-full" />
       {error ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-4 text-center text-sm text-white">
-          {error}
+        <div className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-3 bg-black/85 px-4 py-3 text-sm text-white">
+          <p>{error}</p>
+          <a
+            href={watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20 focus-ring"
+          >
+            <ExternalLink className="h-4 w-4" />
+            Watch on YouTube
+          </a>
         </div>
       ) : null}
     </div>
