@@ -274,8 +274,9 @@ export function SettingsView() {
             Startup Options
           </h2>
           <p className="text-xs text-[var(--fg-muted)]">
-            Configure what launches automatically when your Raspberry Pi boots
-            into Pi-Hub.
+            Choose the screen Pi-Hub opens and whether the TV page requests
+            browser fullscreen. Boot kiosk install is separate from these
+            toggles.
           </p>
         </div>
 
@@ -315,26 +316,26 @@ export function SettingsView() {
             onChange={(v) => updateSettings({ resumeLastMedia: v })}
           />
           <ToggleRow
-            title="Launch Fullscreen Kiosk Mode"
-            description="Hint Chromium to boot directly into fullscreen on HDMI displays."
+            title="Request Browser Fullscreen"
+            description="Ask the TV browser to enter fullscreen, retrying on the first tap or key press if needed. Chromium --kiosk already hides the browser chrome."
             checked={settings.autoFullscreen}
             onChange={(v) => updateSettings({ autoFullscreen: v })}
           />
           <ToggleRow
-            title="Start LAN File Sharing on Boot"
-            description="Expose SMB, WebDAV, and HTTP vault endpoints automatically."
+            title="Remember LAN Sharing Preference"
+            description="Saved preference. SMB, WebDAV, and HTTP sharing stay under Pi OS control."
             checked={settings.startLanShareOnBoot}
             onChange={(v) => updateSettings({ startLanShareOnBoot: v })}
           />
           <ToggleRow
-            title="Start SFTP Access on Boot"
-            description="Keep SSH/SFTP file access available for local transfers."
+            title="Remember SFTP Preference"
+            description="Saved preference. SSH/SFTP access stays under Pi OS control."
             checked={settings.startSftpOnBoot}
             onChange={(v) => updateSettings({ startSftpOnBoot: v })}
           />
           <ToggleRow
-            title="Start Torrent Client on Boot"
-            description="Resume queued transfers automatically after power-on."
+            title="Remember Torrent Preference"
+            description="Saved preference. Torrent services stay under Pi OS control."
             checked={settings.startTorrentOnBoot}
             onChange={(v) => updateSettings({ startTorrentOnBoot: v })}
           />
@@ -436,7 +437,7 @@ export function SettingsView() {
         <div className="divide-y divide-[var(--border)]">
           <ToggleRow
             title="Hardware Video Decode Hint"
-            description="Prefer V4L2/H.264 hardware acceleration when running on Raspberry Pi 4/5."
+            description="Saved preference. Chromium uses its own GPU settings for playback."
             checked={settings.hardwareDecodeHint}
             onChange={(v) => updateSettings({ hardwareDecodeHint: v })}
           />

@@ -276,7 +276,7 @@ export function HomeView() {
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"
                     />
-                    <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-sm transition-transform group-hover:scale-105 group-hover:bg-[var(--accent)]">
+                    <span className="pihub-play-fab absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-sm transition-transform group-hover:scale-105 group-hover:bg-[var(--accent)]">
                       <Play className="h-4 w-4 fill-current translate-x-[1px]" />
                     </span>
                     {pct > 0 && (

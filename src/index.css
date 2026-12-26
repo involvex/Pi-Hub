@@ -12,9 +12,11 @@
   --accent-hover: #be123c;
   --accent-soft: rgba(225, 29, 72, 0.12);
   --radius-card: 16px;
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --tv-overscan: 0px;
+  --tv-sidebar: 13rem;
 }
 
 .dark {
@@ -60,7 +62,66 @@ html[data-theme="cobalt"].dark {
 }
 
 html[data-density="tv"] {
-  font-size: 17.5px;
+  font-size: 18px;
+  --tv-overscan: clamp(10px, 2.2vmin, 28px);
+  --tv-sidebar: 14.5rem;
+}
+
+html[data-density="tv"] .pihub-shell {
+  padding: var(--tv-overscan);
+}
+
+html[data-density="tv"] .pihub-sidebar {
+  top: var(--tv-overscan);
+  bottom: var(--tv-overscan);
+  left: var(--tv-overscan);
+  width: var(--tv-sidebar);
+}
+
+html[data-density="tv"] .pihub-nav-item {
+  min-height: 56px;
+  font-size: 1rem;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 768px) {
+  html[data-density="tv"] .pihub-main {
+    padding-left: calc(var(--tv-sidebar) + var(--tv-overscan));
+  }
+
+  html[data-density="tv"] .pihub-header {
+    height: 4.5rem;
+    padding-inline: 2.25rem;
+  }
+
+  html[data-density="tv"] .pihub-content {
+    padding-inline: 2.25rem;
+    padding-top: 2rem;
+  }
+
+  html[data-density="tv"] .pihub-miniplayer {
+    left: calc(var(--tv-sidebar) + var(--tv-overscan));
+    right: var(--tv-overscan);
+    bottom: var(--tv-overscan);
+  }
+}
+
+html[data-density="tv"] *,
+html[data-density="tv"] *::before,
+html[data-density="tv"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-density="tv"] .group:hover img,
+html[data-density="tv"] .group:hover .pihub-play-fab {
+  transform: none !important;
+}
+
+html[data-density="tv"] .pihub-header,
+html[data-density="tv"] .pihub-miniplayer,
+html[data-density="tv"] .pihub-mobile-nav {
+  background-color: var(--bg);
 }
 
 @layer base {

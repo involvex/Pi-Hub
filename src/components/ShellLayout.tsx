@@ -64,9 +64,9 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors duration-200">
+    <div className="pihub-shell min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors duration-200">
       {/* Desktop Left Navigation Rail */}
-      <aside className="fixed bottom-0 left-0 top-0 z-20 hidden w-52 flex-col border-r border-[var(--border)] bg-[var(--surface)] md:flex">
+      <aside className="pihub-sidebar fixed bottom-0 left-0 top-0 z-20 hidden w-52 flex-col border-r border-[var(--border)] bg-[var(--surface)] md:flex">
         <div className="flex h-16 items-center px-6">
           <button
             type="button"
@@ -89,7 +89,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`flex min-h-[48px] w-full touch-manipulation items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
+                className={`pihub-nav-item flex min-h-[48px] w-full touch-manipulation items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
                   active
                     ? "bg-[var(--accent-soft)] text-[var(--accent)]"
                     : "text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)]"
@@ -112,9 +112,9 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex min-h-screen flex-col md:pl-52">
+      <div className="pihub-main flex min-h-screen flex-col md:pl-52">
         {/* Clean 3-Zone Top Bar */}
-        <header className="sticky top-0 z-20 flex h-12 items-center justify-between gap-8 border-b border-[var(--border)] bg-[var(--bg)]/90 px-4 backdrop-blur-md md:h-16 md:px-8">
+        <header className="pihub-header sticky top-0 z-20 flex h-12 items-center justify-between gap-8 border-b border-[var(--border)] bg-[var(--bg)] px-4 md:h-16 md:px-8">
           {/* Zone 1: Brand Title (single line) */}
           <button
             type="button"
@@ -169,7 +169,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
 
         {/* Scrollable View Surface */}
         <main
-          className={`flex-1 px-4 py-5 md:px-8 md:py-8 ${
+          className={`pihub-content flex-1 px-4 py-5 md:px-8 md:py-8 ${
             hasMiniPlayer ? "pb-36 md:pb-28" : "pb-20 md:pb-12"
           }`}
         >
@@ -179,7 +179,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Fixed Thumb-Zone Bottom Tab Bar (56px, paired with 48px header < 15% of viewport) */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-30 grid h-14 grid-cols-5 items-center border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md md:hidden"
+        className="pihub-mobile-nav fixed bottom-0 left-0 right-0 z-30 grid h-14 grid-cols-5 items-center border-t border-[var(--border)] bg-[var(--surface)] md:hidden"
         aria-label="Mobile navigation"
       >
         {MOBILE_PRIMARY.map((item) => {
@@ -224,7 +224,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
       {/* Mobile Slide-Up Navigation Sheet */}
       {moreSheetOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-black/60 md:hidden"
           onClick={() => setMoreSheetOpen(false)}
         >
           <div

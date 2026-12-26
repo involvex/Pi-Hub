@@ -1,0 +1,20 @@
+[Unit]
+Description=Pi-Hub media center
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__PI_USER__
+Group=__PI_USER__
+WorkingDirectory=__PI_HUB_DIR__
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HTTPS_PORT=3443
+ExecStart=__NODE_BIN__ __PI_HUB_DIR__/server.js
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

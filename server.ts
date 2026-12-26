@@ -9,7 +9,6 @@ import os from "os";
 import net from "net";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
-import { createServer as createViteServer } from "vite";
 import { WebSocketServer, WebSocket } from "ws";
 import multer from "multer";
 import QRCode from "qrcode";
@@ -93,7 +92,7 @@ function createDefaultState(): PiHubState {
       themePreset: "obsidian",
       customAccent: "#e11d48",
       darkMode: true,
-      density: "touch",
+      density: "tv",
       startupRoute: "home",
       autoFullscreen: false,
       resumeLastMedia: true,
@@ -1396,7 +1395,7 @@ async function startServer() {
     };
   }
 
-  // Prime initial sample and broadcast live every 2s to connected SSE clients
+  // Prime initial sample and broadcast live every 5s to connected SSE clients
   sampleHardwareSnapshot(900);
   const hwInterval = setInterval(() => {
     if (sseClients.size === 0) return;
@@ -1405,7 +1404,7 @@ async function startServer() {
     for (const client of sseClients) {
       client.write(data);
     }
-  }, 2000);
+  }, 5000);
   server.on("close", () => clearInterval(hwInterval));
 
   app.get("/api/system/metrics", (req: Request, res: Response) => {
@@ -2148,6 +2147,7 @@ async function startServer() {
 
   // --- Vite middleware in dev / static dist in prod ---
   if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",

@@ -63,6 +63,7 @@ function loadEqState(): StoredEqState {
 
 export function MediaPlayerOverlay() {
   const {
+    state,
     playback,
     playerExpanded,
     setPlayerExpanded,
@@ -91,7 +92,8 @@ export function MediaPlayerOverlay() {
   const connectedElRef = useRef<HTMLMediaElement | null>(null);
 
   const media = playback.activeMedia;
-  const ambientOn = isPluginEnabled("plugin-ambient-glow");
+  const tvDensity = state?.settings.density === "tv";
+  const ambientOn = isPluginEnabled("plugin-ambient-glow") && !tvDensity;
   const sleepPluginOn = isPluginEnabled("plugin-sleep-timer");
   const sponsorSkipOn = isPluginEnabled("plugin-sponsor-skip");
   const subtitleOffsetOn = isPluginEnabled("plugin-subtitle-offset");
@@ -269,7 +271,7 @@ export function MediaPlayerOverlay() {
           {ambientOn && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-25 blur-3xl transition-opacity duration-500"
+              className="pointer-events-none absolute inset-0 opacity-25 transition-opacity duration-500"
               style={{
                 background:
                   "radial-gradient(circle at 50% 45%, var(--accent), transparent 62%)",
@@ -656,7 +658,7 @@ export function MediaPlayerOverlay() {
 
       {/* Docked Mini Player Bar */}
       {!playerExpanded && (
-        <div className="fixed bottom-14 left-0 right-0 z-30 border-t border-[var(--border)] bg-[var(--surface)]/95 px-3 py-2 backdrop-blur-md md:bottom-0 md:left-52 md:px-6">
+        <div className="pihub-miniplayer fixed bottom-14 left-0 right-0 z-30 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2 md:bottom-0 md:left-52 md:px-6">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
             <button
               type="button"

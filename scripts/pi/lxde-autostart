@@ -1,0 +1,2 @@
+# Pi-Hub HDMI kiosk. Installed by scripts/pi/install-kiosk.sh
+@__PI_HUB_DIR__/scripts/pi/pi-hub-kiosk.sh

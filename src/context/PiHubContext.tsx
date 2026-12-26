@@ -161,6 +161,7 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const youtubeIframeRef = useRef<HTMLIFrameElement | null>(null);
   const stateLoadedOnceRef = useRef(false);
+  const enteredFullscreenRef = useRef(false);
   const playbackRef = useRef(playback);
   playbackRef.current = playback;
 
@@ -253,6 +254,38 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     refreshState();
   }, [refreshState]);
+
+  useEffect(() => {
+    if (!state?.settings.autoFullscreen || isStandaloneRemote) {
+      if (
+        enteredFullscreenRef.current &&
+        document.fullscreenElement &&
+        !isStandaloneRemote
+      ) {
+        enteredFullscreenRef.current = false;
+        void document.exitFullscreen?.().catch(() => {});
+      }
+      return;
+    }
+
+    const enterFullscreen = () => {
+      if (document.fullscreenElement) return;
+      void document.documentElement
+        .requestFullscreen?.()
+        .then(() => {
+          enteredFullscreenRef.current = true;
+        })
+        .catch(() => {});
+    };
+
+    enterFullscreen();
+    window.addEventListener("pointerdown", enterFullscreen, { once: true });
+    window.addEventListener("keydown", enterFullscreen, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", enterFullscreen);
+      window.removeEventListener("keydown", enterFullscreen);
+    };
+  }, [isStandaloneRemote, state?.settings.autoFullscreen]);
 
   // Helper to send commands to YouTube iframe
   const postToYouTube = useCallback((func: string, args: unknown[] = []) => {
@@ -656,6 +689,14 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
         applyTheme(merged);
         return { ...prev, settings: merged };
       });
+      if (patch.autoFullscreen === true && !isStandaloneRemote) {
+        void document.documentElement
+          .requestFullscreen?.()
+          .then(() => {
+            enteredFullscreenRef.current = true;
+          })
+          .catch(() => {});
+      }
       try {
         const res = await fetch("/api/settings", {
           method: "PATCH",
@@ -672,7 +713,7 @@ export function PiHubProvider({ children }: { children: React.ReactNode }) {
         notify("Failed to save settings.", "error");
       }
     },
-    [applyTheme, notify],
+    [applyTheme, isStandaloneRemote, notify],
   );
 
   const updateShares = useCallback(

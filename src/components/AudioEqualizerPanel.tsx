@@ -95,7 +95,7 @@ export function AudioEqualizerPanel({
     <div
       role="dialog"
       aria-label="Audio Equalizer"
-      className="fixed inset-x-3 bottom-24 z-30 mx-auto w-auto max-w-lg rounded-2xl border border-white/15 bg-[#11141a]/95 p-4 text-[#f3f5f8] shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:right-6 sm:bottom-auto sm:top-[4.5rem] sm:w-[400px] sm:p-5"
+      className="fixed inset-x-3 bottom-24 z-30 mx-auto w-auto max-w-lg rounded-2xl border border-white/15 bg-[#11141a] p-4 text-[#f3f5f8] shadow-2xl sm:inset-x-auto sm:right-6 sm:bottom-auto sm:top-[4.5rem] sm:w-[400px] sm:p-5"
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">

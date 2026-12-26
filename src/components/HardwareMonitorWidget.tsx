@@ -237,7 +237,7 @@ export function HardwareMonitorWidget({
     };
   }, [range]);
 
-  // Subscribe to real-time SSE telemetry updates every 2s
+  // Subscribe to real-time SSE telemetry updates every 5s
   useEffect(() => {
     const source = new EventSource("/api/system/stream");
     source.onmessage = (ev) => {
