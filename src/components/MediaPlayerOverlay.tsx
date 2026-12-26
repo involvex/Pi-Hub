@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   Clock,
@@ -9,6 +9,7 @@ import {
   Play,
   RotateCcw,
   RotateCw,
+  SlidersHorizontal,
   Subtitles,
   Volume2,
   VolumeX,
@@ -17,6 +18,47 @@ import {
 import { usePiHub } from "../context/PiHubContext";
 import { formatDuration } from "../utils/format";
 import { SafeImage } from "./SafeImage";
+import {
+  AudioEqualizerPanel,
+  EQ_BANDS,
+  EQ_PRESETS,
+  type EqPresetId,
+} from "./AudioEqualizerPanel";
+
+const EQ_STORAGE_KEY = "pihub-eq-settings-v1";
+const mediaSourceMap = new WeakMap<
+  HTMLMediaElement,
+  MediaElementAudioSourceNode
+>();
+
+interface StoredEqState {
+  enabled: boolean;
+  preset: EqPresetId;
+  gains: number[];
+}
+
+function loadEqState(): StoredEqState {
+  try {
+    const raw = window.localStorage.getItem(EQ_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<StoredEqState>;
+      if (
+        Array.isArray(parsed.gains) &&
+        parsed.gains.length === EQ_BANDS.length &&
+        parsed.gains.every((g) => typeof g === "number" && Number.isFinite(g))
+      ) {
+        return {
+          enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : true,
+          preset: (parsed.preset as EqPresetId) || "flat",
+          gains: parsed.gains.map((g) => Math.max(-12, Math.min(12, g))),
+        };
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { enabled: true, preset: "flat", gains: [0, 0, 0, 0, 0] };
+}
 
 export function MediaPlayerOverlay() {
   const {
@@ -39,13 +81,142 @@ export function MediaPlayerOverlay() {
   } = usePiHub();
 
   const [sleepMenuOpen, setSleepMenuOpen] = useState(false);
+  const [eqOpen, setEqOpen] = useState(false);
+  const [eqState, setEqState] = useState<StoredEqState>(() => loadEqState());
+  const [crossOriginLimited, setCrossOriginLimited] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const eqFiltersRef = useRef<BiquadFilterNode[]>([]);
+  const connectedElRef = useRef<HTMLMediaElement | null>(null);
 
   const media = playback.activeMedia;
   const ambientOn = isPluginEnabled("plugin-ambient-glow");
   const sleepPluginOn = isPluginEnabled("plugin-sleep-timer");
   const sponsorSkipOn = isPluginEnabled("plugin-sponsor-skip");
   const subtitleOffsetOn = isPluginEnabled("plugin-subtitle-offset");
+
+  const isYouTube = Boolean(media?.source === "youtube" && media.youtubeId);
+
+  // Persist EQ preferences
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(EQ_STORAGE_KEY, JSON.stringify(eqState));
+    } catch {
+      // ignore quota errors
+    }
+  }, [eqState]);
+
+  // Apply filter gains cleanly whenever EQ state updates
+  const syncFilterGains = useCallback(
+    (enabled: boolean, gains: number[]) => {
+      const filters = eqFiltersRef.current;
+      const ctx = audioCtxRef.current;
+      if (!filters.length || !ctx) return;
+      const now = ctx.currentTime;
+      filters.forEach((node, idx) => {
+        const target = enabled ? gains[idx] ?? 0 : 0;
+        node.gain.setTargetAtTime(target, now, 0.03);
+      });
+    },
+    [],
+  );
+
+  useEffect(() => {
+    syncFilterGains(eqState.enabled, eqState.gains);
+  }, [eqState.enabled, eqState.gains, syncFilterGains]);
+
+  // Attach Web Audio EQ graph to local/same-origin/blob HTML5 media elements
+  const ensureAudioGraph = useCallback(() => {
+    if (!media || media.source === "youtube") {
+      setCrossOriginLimited(false);
+      return;
+    }
+    const el = videoRef.current as HTMLMediaElement | null;
+    if (!el) return;
+
+    // Avoid hijacking cross-origin video streams that omit CORS headers
+    const src = media.url || "";
+    const isSameOrLocal =
+      src.startsWith("/") ||
+      src.startsWith("blob:") ||
+      src.startsWith(window.location.origin);
+    if (!isSameOrLocal) {
+      setCrossOriginLimited(true);
+      return;
+    }
+    setCrossOriginLimited(false);
+
+    try {
+      if (!audioCtxRef.current) {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const filters = EQ_BANDS.map((band) => {
+          const filter = ctx.createBiquadFilter();
+          filter.type = band.type;
+          filter.frequency.value = band.frequency;
+          filter.Q.value = band.q;
+          filter.gain.value = 0;
+          return filter;
+        });
+        for (let i = 0; i < filters.length - 1; i++) {
+          filters[i].connect(filters[i + 1]);
+        }
+        filters[filters.length - 1].connect(ctx.destination);
+        audioCtxRef.current = ctx;
+        eqFiltersRef.current = filters;
+      }
+
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+
+      if (connectedElRef.current !== el) {
+        let source = mediaSourceMap.get(el);
+        if (!source) {
+          source = ctx.createMediaElementSource(el);
+          mediaSourceMap.set(el, source);
+        }
+        source.disconnect();
+        source.connect(eqFiltersRef.current[0]);
+        connectedElRef.current = el;
+      }
+
+      syncFilterGains(eqState.enabled, eqState.gains);
+    } catch {
+      setCrossOriginLimited(true);
+    }
+  }, [eqState.enabled, eqState.gains, media, syncFilterGains, videoRef]);
+
+  // Connect graph automatically when media plays and EQ is active
+  useEffect(() => {
+    if (!playerExpanded || !media || isYouTube) return;
+    const isNonFlat = eqState.enabled && eqState.gains.some((g) => g !== 0);
+    if (eqOpen || isNonFlat) {
+      ensureAudioGraph();
+    }
+  }, [
+    ensureAudioGraph,
+    eqOpen,
+    eqState.enabled,
+    eqState.gains,
+    isYouTube,
+    media,
+    playerExpanded,
+  ]);
+
+  // Close popovers when minimizing/closing player
+  useEffect(() => {
+    if (!playerExpanded) {
+      setEqOpen(false);
+      setSleepMenuOpen(false);
+    }
+  }, [playerExpanded]);
 
   useEffect(() => {
     if (!playback.sleepTimerEndsAt) return;
@@ -55,7 +226,35 @@ export function MediaPlayerOverlay() {
 
   if (!media) return null;
 
-  const isYouTube = media.source === "youtube" && Boolean(media.youtubeId);
+  const activePresetMeta = EQ_PRESETS.find((p) => p.id === eqState.preset);
+  const handleSelectEqPreset = (presetId: Exclude<EqPresetId, "custom">) => {
+    const found = EQ_PRESETS.find((p) => p.id === presetId);
+    if (!found) return;
+    setEqState({
+      enabled: true,
+      preset: presetId,
+      gains: [...found.gains],
+    });
+    ensureAudioGraph();
+  };
+
+  const handleChangeEqBand = (index: number, value: number) => {
+    setEqState((prev) => {
+      const next = [...prev.gains];
+      next[index] = value;
+      return { enabled: true, preset: "custom", gains: next };
+    });
+    ensureAudioGraph();
+  };
+
+  const handleToggleEqEnabled = () => {
+    setEqState((prev) => ({ ...prev, enabled: !prev.enabled }));
+    ensureAudioGraph();
+  };
+
+  const handleResetEq = () => {
+    setEqState({ enabled: true, preset: "flat", gains: [0, 0, 0, 0, 0] });
+  };
   const youtubeSrc = isYouTube
     ? `https://www.youtube-nocookie.com/embed/${media.youtubeId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&start=${Math.floor(playback.currentTime || 0)}`
     : "";
@@ -108,7 +307,10 @@ export function MediaPlayerOverlay() {
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setSleepMenuOpen((v) => !v)}
+                    onClick={() => {
+                      setSleepMenuOpen((v) => !v);
+                      setEqOpen(false);
+                    }}
                     className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-white/90 hover:bg-white/10 focus-ring whitespace-nowrap shrink-0"
                   >
                     <Clock className="h-4 w-4" />
@@ -149,6 +351,30 @@ export function MediaPlayerOverlay() {
                   )}
                 </div>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setEqOpen((v) => !v);
+                  setSleepMenuOpen(false);
+                }}
+                aria-expanded={eqOpen}
+                aria-label="Audio equalizer"
+                className={`flex h-11 items-center gap-2 rounded-xl border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 touch-manipulation focus-ring ${
+                  eqOpen || (eqState.enabled && eqState.preset !== "flat")
+                    ? "border-[var(--accent)]/60 bg-[var(--accent-soft)] text-white"
+                    : "border-white/10 bg-white/5 text-white/90 hover:bg-white/10"
+                }`}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  {eqState.enabled && eqState.preset !== "flat"
+                    ? eqState.preset === "custom"
+                      ? "EQ · Custom"
+                      : `EQ · ${activePresetMeta?.label}`
+                    : "EQ"}
+                </span>
+              </button>
 
               <button
                 type="button"
@@ -414,6 +640,21 @@ export function MediaPlayerOverlay() {
               </div>
             </div>
           </div>
+
+          {eqOpen && (
+            <AudioEqualizerPanel
+              enabled={eqState.enabled}
+              preset={eqState.preset}
+              gains={eqState.gains}
+              isYouTube={isYouTube}
+              crossOriginLimited={crossOriginLimited}
+              onToggleEnabled={handleToggleEqEnabled}
+              onSelectPreset={handleSelectEqPreset}
+              onChangeBand={handleChangeEqBand}
+              onReset={handleResetEq}
+              onClose={() => setEqOpen(false)}
+            />
+          )}
         </div>
       )}
 
