@@ -15,6 +15,9 @@ import QRCode from 'qrcode';
 import type {
   ArdItem,
   FileEntry,
+  FolderSummary,
+  HardwareSample,
+  HardwareSnapshot,
   MediaItem,
   PiHubState,
   PlaybackState,
@@ -957,10 +960,246 @@ async function startServer() {
     res.json({ adBlockStats: state.adBlockStats });
   });
 
+  // --- Hardware Monitoring (Real OS stats + Linux thermal zone) ---
+  let prevCpuTotals = (() => {
+    const cpus = os.cpus();
+    let idle = 0;
+    let total = 0;
+    for (const c of cpus) {
+      idle += c.times.idle;
+      total += c.times.user + c.times.nice + c.times.sys + c.times.idle + c.times.irq;
+    }
+    return { idle, total };
+  })();
+
+  const MAX_SAMPLES = 450; // ~15 minutes at 2s cadence
+  const hardwareHistory: HardwareSample[] = [];
+  const sseClients = new Set<Response>();
+
+  function readLinuxThermalC(): number | null {
+    const candidatePaths = [
+      '/sys/class/thermal/thermal_zone0/temp',
+      '/sys/class/thermal/thermal_zone1/temp',
+      '/sys/class/hwmon/hwmon0/temp1_input',
+      '/sys/class/hwmon/hwmon1/temp1_input',
+    ];
+    for (const p of candidatePaths) {
+      try {
+        if (!fs.existsSync(p)) continue;
+        const raw = fs.readFileSync(p, 'utf8').trim();
+        const num = Number(raw);
+        if (Number.isFinite(num) && num > 0) {
+          const degC = num > 1000 ? num / 1000 : num;
+          if (degC > 10 && degC < 120) return Math.round(degC * 10) / 10;
+        }
+      } catch {
+        // continue checking candidates
+      }
+    }
+    return null;
+  }
+
+  function computeFolderBreakdown(): { folders: FolderSummary[]; vaultBytes: number } {
+    const folders: FolderSummary[] = [];
+    let vaultBytes = 0;
+    const sumDir = (dir: string, depth: number): { count: number; bytes: number } => {
+      if (depth > 3) return { count: 0, bytes: 0 };
+      let count = 0;
+      let bytes = 0;
+      let entries: fs.Dirent[] = [];
+      try {
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+      } catch {
+        return { count: 0, bytes: 0 };
+      }
+      for (const entry of entries) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          const sub = sumDir(full, depth + 1);
+          count += sub.count;
+          bytes += sub.bytes;
+        } else {
+          try {
+            const st = fs.statSync(full);
+            count += 1;
+            bytes += st.size;
+          } catch {
+            // ignore transient file
+          }
+        }
+      }
+      return { count, bytes };
+    };
+
+    try {
+      const rootEntries = fs.readdirSync(MEDIA_ROOT, { withFileTypes: true });
+      for (const entry of rootEntries) {
+        if (!entry.isDirectory()) continue;
+        const full = path.join(MEDIA_ROOT, entry.name);
+        const { count, bytes } = sumDir(full, 0);
+        vaultBytes += bytes;
+        folders.push({
+          name: entry.name,
+          relativePath: entry.name,
+          fileCount: count,
+          sizeBytes: bytes,
+        });
+      }
+    } catch {
+      // ignore
+    }
+    folders.sort((a, b) => a.name.localeCompare(b.name));
+    return { folders, vaultBytes };
+  }
+
+  function sampleHardwareSnapshot(rangeSeconds = 60): HardwareSnapshot {
+    const cpus = os.cpus();
+    let idle = 0;
+    let total = 0;
+    for (const c of cpus) {
+      idle += c.times.idle;
+      total += c.times.user + c.times.nice + c.times.sys + c.times.idle + c.times.irq;
+    }
+    const deltaIdle = Math.max(0, idle - prevCpuTotals.idle);
+    const deltaTotal = Math.max(1, total - prevCpuTotals.total);
+    prevCpuTotals = { idle, total };
+    const cpuLoadPct = Math.min(100, Math.max(0, Math.round((1 - deltaIdle / deltaTotal) * 100)));
+
+    const ramTotalBytes = os.totalmem();
+    const ramFreeBytes = os.freemem();
+    const ramUsedBytes = Math.max(0, ramTotalBytes - ramFreeBytes);
+    const ramUsedPct = Math.round((ramUsedBytes / Math.max(1, ramTotalBytes)) * 1000) / 10;
+
+    let diskTotalBytes = 0;
+    let diskFreeBytes = 0;
+    let diskUsedBytes = 0;
+    try {
+      const statfs = fs.statfsSync(MEDIA_ROOT);
+      diskTotalBytes = statfs.blocks * statfs.bsize;
+      diskFreeBytes = statfs.bavail * statfs.bsize;
+      diskUsedBytes = Math.max(0, diskTotalBytes - diskFreeBytes);
+    } catch {
+      diskTotalBytes = 0;
+      diskFreeBytes = 0;
+      diskUsedBytes = 0;
+    }
+    const diskUsedPct = diskTotalBytes > 0 ? Math.round((diskUsedBytes / diskTotalBytes) * 1000) / 10 : 0;
+
+    const realTemp = readLinuxThermalC();
+    const loadAvg1m = Math.round(os.loadavg()[0] * 100) / 100;
+    const cpuTempC =
+      realTemp !== null
+        ? realTemp
+        : Math.round((39.5 + cpuLoadPct * 0.28 + Math.min(loadAvg1m, 4) * 2.2) * 10) / 10;
+
+    const sample: HardwareSample = {
+      timestamp: Date.now(),
+      cpuTempC,
+      cpuLoadPct,
+      ramUsedPct,
+      ramUsedBytes,
+      diskUsedPct,
+    };
+
+    const lastTs = hardwareHistory[hardwareHistory.length - 1]?.timestamp ?? 0;
+    if (sample.timestamp - lastTs >= 1500) {
+      hardwareHistory.push(sample);
+      if (hardwareHistory.length > MAX_SAMPLES) {
+        hardwareHistory.splice(0, hardwareHistory.length - MAX_SAMPLES);
+      }
+    }
+
+    const cutoff = Date.now() - rangeSeconds * 1000;
+    const { folders, vaultBytes } = computeFolderBreakdown();
+
+    return {
+      hostname: os.hostname(),
+      platform: os.platform(),
+      arch: os.arch(),
+      cpuModel: cpus[0]?.model || 'ARM Processor',
+      cpuCores: cpus.length || 1,
+      uptimeSec: Math.floor(os.uptime()),
+      loadAvg1m,
+      sensorSource: realTemp !== null ? 'thermal-zone' : 'load-estimated',
+      cpuTempC,
+      cpuLoadPct,
+      ramTotalBytes,
+      ramUsedBytes,
+      ramFreeBytes,
+      ramUsedPct,
+      diskTotalBytes,
+      diskUsedBytes,
+      diskFreeBytes,
+      diskUsedPct,
+      mediaVaultBytes: vaultBytes,
+      folderBreakdown: folders,
+      history: hardwareHistory.filter((h) => h.timestamp >= cutoff),
+    };
+  }
+
+  // Prime initial sample and broadcast live every 2s to connected SSE clients
+  sampleHardwareSnapshot(900);
+  const hwInterval = setInterval(() => {
+    if (sseClients.size === 0) return;
+    const snapshot = sampleHardwareSnapshot(300);
+    const data = `data: ${JSON.stringify(snapshot)}\n\n`;
+    for (const client of sseClients) {
+      client.write(data);
+    }
+  }, 2000);
+  server.on('close', () => clearInterval(hwInterval));
+
+  app.get('/api/system/metrics', (req: Request, res: Response) => {
+    const rangeParam = String(req.query.range || '5m');
+    const rangeSeconds = rangeParam === '1m' ? 60 : rangeParam === '15m' ? 900 : 300;
+    res.json(sampleHardwareSnapshot(rangeSeconds));
+  });
+
+  app.get('/api/system/stream', (req: Request, res: Response) => {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+    });
+    res.write(`data: ${JSON.stringify(sampleHardwareSnapshot(300))}\n\n`);
+    sseClients.add(res);
+    req.on('close', () => {
+      sseClients.delete(res);
+    });
+  });
+
   // --- File Browser & Local Media Library ---
   app.get('/api/media/library', async (_req: Request, res: Response) => {
     const items = await scanLocalLibrary();
-    res.json({ items });
+    const { folders, vaultBytes } = computeFolderBreakdown();
+    res.json({ items, folders, vaultBytes });
+  });
+
+  app.get('/api/media/folders', (_req: Request, res: Response) => {
+    const { folders, vaultBytes } = computeFolderBreakdown();
+    res.json({ folders, vaultBytes });
+  });
+
+  app.post('/api/files/move', async (req: Request, res: Response) => {
+    const { sourcePath, targetFolder } = req.body as { sourcePath?: string; targetFolder?: string };
+    const source = getSafeMediaPath(sourcePath);
+    const destDir = getSafeMediaPath(targetFolder || '');
+    if (!source || source === MEDIA_ROOT || !destDir) {
+      res.status(400).json({ error: 'Invalid move source or target folder.' });
+      return;
+    }
+    try {
+      await fsp.mkdir(destDir, { recursive: true });
+      const destFull = path.join(destDir, path.basename(source));
+      if (!destFull.startsWith(MEDIA_ROOT + path.sep)) {
+        res.status(400).json({ error: 'Destination path outside media vault.' });
+        return;
+      }
+      await fsp.rename(source, destFull);
+      res.json({ ok: true, relativePath: toMediaRelative(destFull) });
+    } catch {
+      res.status(500).json({ error: 'Unable to move item.' });
+    }
   });
 
   app.get('/api/files', async (req: Request, res: Response) => {

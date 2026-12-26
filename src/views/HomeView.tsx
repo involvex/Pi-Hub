@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { usePiHub } from '../context/PiHubContext';
 import { SafeImage } from '../components/SafeImage';
+import { HardwareMonitorWidget } from '../components/HardwareMonitorWidget';
 import { formatDuration, formatRelativeDate } from '../utils/format';
 import type { AppRoute } from '../types/pihub';
 
@@ -109,6 +110,9 @@ export function HomeView() {
         </section>
       )}
 
+      {/* Real-Time Raspberry Pi Hardware Monitor */}
+      <HardwareMonitorWidget onOpenLibrary={() => setActiveRoute('library')} />
+
       {/* Quick Launch Apps */}
       <section className="space-y-4">
         <div className="flex items-end justify-between gap-4">
@@ -126,7 +130,7 @@ export function HomeView() {
                 key={app.route}
                 type="button"
                 onClick={() => setActiveRoute(app.route)}
-                className="group flex min-h-[104px] flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition-all duration-150 hover:border-[var(--accent)]/60 hover:bg-[var(--surface-elevated)] active:scale-[0.98] focus-ring"
+                className="group flex min-h-[112px] touch-manipulation flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition-all duration-150 hover:border-[var(--accent)]/60 hover:bg-[var(--surface-elevated)] active:scale-[0.98] focus-ring"
               >
                 <Icon className="h-6 w-6 text-[var(--fg-muted)] transition-colors group-hover:text-[var(--accent)]" />
                 <div className="mt-4">

@@ -78,7 +78,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
+                className={`flex min-h-[48px] w-full touch-manipulation items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-ring ${
                   active
                     ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--fg)]'
@@ -174,7 +174,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
               key={item.id}
               type="button"
               onClick={() => handleNav(item.id)}
-              className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium focus-ring ${
+              className={`flex h-full touch-manipulation flex-col items-center justify-center gap-0.5 text-[10px] font-medium focus-ring ${
                 active ? 'text-[var(--accent)]' : 'text-[var(--fg-muted)]'
               }`}
             >

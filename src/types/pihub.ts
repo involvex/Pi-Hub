@@ -205,3 +205,58 @@ export interface RemoteCommand {
     | 'stop';
   value?: unknown;
 }
+
+export interface HardwareSample {
+  timestamp: number;
+  cpuTempC: number;
+  cpuLoadPct: number;
+  ramUsedPct: number;
+  ramUsedBytes: number;
+  diskUsedPct: number;
+}
+
+export interface FolderSummary {
+  name: string;
+  relativePath: string;
+  fileCount: number;
+  sizeBytes: number;
+}
+
+export interface HardwareSnapshot {
+  hostname: string;
+  platform: string;
+  arch: string;
+  cpuModel: string;
+  cpuCores: number;
+  uptimeSec: number;
+  loadAvg1m: number;
+  sensorSource: 'thermal-zone' | 'load-estimated';
+  cpuTempC: number;
+  cpuLoadPct: number;
+  ramTotalBytes: number;
+  ramUsedBytes: number;
+  ramFreeBytes: number;
+  ramUsedPct: number;
+  diskTotalBytes: number;
+  diskUsedBytes: number;
+  diskFreeBytes: number;
+  diskUsedPct: number;
+  mediaVaultBytes: number;
+  folderBreakdown: FolderSummary[];
+  history: HardwareSample[];
+}
+
+export interface OfflineMediaRecord {
+  id: string;
+  title: string;
+  folder: string;
+  mediaType: 'video' | 'audio';
+  mimeType: string;
+  sizeBytes: number;
+  duration: number;
+  addedAt: string;
+  lastPlayedAt?: string;
+  progress?: number;
+  blob?: Blob;
+}
+
