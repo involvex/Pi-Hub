@@ -1,18 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-    <meta name="description" content="An application built with Google AI Studio." />
-    <meta property="og:title" content="My Google AI Studio App" />
-    <meta property="og:description" content="An application built with Google AI Studio." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Pi-Hub — Raspberry Pi Media Center</title>
+    <meta name="description" content="Modern touch-first Raspberry Pi media center with offline playback, YouTube embeds, ARD Mediathek, ad-blocking browser, LAN file sharing, SFTP access, torrent client, mobile remote control, and plugin system." />
+    <meta property="og:title" content="Pi-Hub — Raspberry Pi Media Center" />
+    <meta property="og:description" content="Modern touch-first Raspberry Pi media center with offline playback, YouTube embeds, ARD Mediathek, ad-blocking browser, LAN file sharing, SFTP access, torrent client, mobile remote control, and plugin system." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0a0b0e" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body>
+  <body class="bg-[var(--bg)] text-[var(--fg)] antialiased selection:bg-[var(--accent)]/30 selection:text-[var(--fg)]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Pi-Hub",
+  "description": "Modern touch-first Raspberry Pi media center with offline playback, YouTube embeds, ARD Mediathek, ad-blocking browser, LAN file sharing, SFTP access, torrent client, mobile remote control, and plugin system.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
