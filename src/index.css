@@ -124,6 +124,74 @@ html[data-density="tv"] .pihub-mobile-nav {
   background-color: var(--bg);
 }
 
+html[data-density="tv"] .pihub-view {
+  --tv-hit: 56px;
+}
+
+html[data-density="tv"] .pihub-view h1 {
+  font-size: clamp(1.75rem, 2.4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+html[data-density="tv"] .pihub-view h2,
+html[data-density="tv"] .pihub-view h3 {
+  line-height: 1.25;
+}
+
+html[data-density="tv"] .pihub-view .text-xs,
+html[data-density="tv"] .pihub-view .text-\[10px\],
+html[data-density="tv"] .pihub-view .text-\[11px\] {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+html[data-density="tv"] .pihub-view .text-sm {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+html[data-density="tv"] .pihub-view button,
+html[data-density="tv"] .pihub-view a[href],
+html[data-density="tv"] .pihub-view input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-density="tv"] .pihub-view select {
+  min-height: var(--tv-hit);
+}
+
+html[data-density="tv"] .pihub-view button.h-8,
+html[data-density="tv"] .pihub-view button.h-9,
+html[data-density="tv"] .pihub-view button.h-10,
+html[data-density="tv"] .pihub-view button.h-11,
+html[data-density="tv"] .pihub-view button.w-8,
+html[data-density="tv"] .pihub-view button.w-9,
+html[data-density="tv"] .pihub-view button.w-10,
+html[data-density="tv"] .pihub-view button.w-11,
+html[data-density="tv"] .pihub-view a.h-8,
+html[data-density="tv"] .pihub-view a.h-10,
+html[data-density="tv"] .pihub-view a.h-11,
+html[data-density="tv"] .pihub-view a.w-8,
+html[data-density="tv"] .pihub-view a.w-10 {
+  min-height: var(--tv-hit);
+  min-width: var(--tv-hit);
+}
+
+html[data-density="tv"] .pihub-view input[type="range"].pihub-slider {
+  min-height: var(--tv-hit);
+}
+
+html[data-density="tv"] .pihub-view .pihub-play-fab {
+  height: 3.25rem;
+  width: 3.25rem;
+}
+
+html[data-density="tv"] .pihub-view .pihub-play-fab svg {
+  height: 1.15rem;
+  width: 1.15rem;
+}
+
+html[data-density="tv"] .pihub-view .pihub-file-row {
+  min-height: 64px;
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);
@@ -215,4 +283,29 @@ input[type="range"].pihub-slider::-moz-range-thumb {
   border: none;
   border-radius: 999px;
   background: var(--accent);
+}
+
+html[data-density="tv"]
+  .pihub-view
+  input[type="range"].pihub-slider::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -8.5px;
+  transform: none;
+}
+
+html[data-density="tv"]
+  .pihub-view
+  input[type="range"].pihub-slider:hover::-webkit-slider-thumb,
+html[data-density="tv"]
+  .pihub-view
+  input[type="range"].pihub-slider:active::-webkit-slider-thumb {
+  transform: none;
+}
+
+html[data-density="tv"]
+  .pihub-view
+  input[type="range"].pihub-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
 }

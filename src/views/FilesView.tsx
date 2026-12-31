@@ -153,7 +153,7 @@ export function FilesView() {
   const sftpCmd = `sftp -P ${shareConfig.sftpPort} ${shareConfig.sftpUser}@${network.primaryIp}`;
 
   return (
-    <div className="space-y-6">
+    <div className="pihub-view space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--fg)] md:text-3xl">
@@ -305,7 +305,7 @@ export function FilesView() {
                 return (
                   <div
                     key={entry.relativePath}
-                    className="flex min-h-[58px] items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--surface-elevated)]/60 md:px-5"
+                    className="pihub-file-row flex min-h-[58px] items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--surface-elevated)]/60 md:px-5"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Icon

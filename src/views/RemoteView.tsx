@@ -272,7 +272,7 @@ export function RemoteView() {
 
   if (isStandaloneRemote) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] p-4">
+      <div className="pihub-view flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] p-4">
         <p className="mb-4 font-display text-xl font-bold tracking-tight text-[var(--fg)]">
           Pi-Hub Remote
         </p>
@@ -282,7 +282,7 @@ export function RemoteView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="pihub-view space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--fg)] md:text-3xl">
           Mobile Remote

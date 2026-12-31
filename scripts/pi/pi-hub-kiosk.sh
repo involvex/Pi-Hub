@@ -5,6 +5,11 @@ KIOSK_URL="${PI_HUB_KIOSK_URL:-http://127.0.0.1:3000}"
 LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/pi-hub-kiosk.lock"
 PROFILE_DIR="${HOME}/.config/pi-hub-chromium"
 WAIT_SECONDS="${PI_HUB_KIOSK_WAIT_SECONDS:-90}"
+BACKOFF_MIN=2
+BACKOFF_MAX=15
+# A clean Chromium close (Alt+F4) after this many seconds leaves the kiosk.
+# Faster exits, including status 0, are treated as a failed start and relaunched.
+CLEAN_EXIT_MIN_SECONDS=5
 
 mkdir -p "$(dirname "$LOCK_FILE")" "$PROFILE_DIR"
 
@@ -54,18 +59,51 @@ pick_browser() {
   return 1
 }
 
-wait_for_server
-BROWSER="$(pick_browser)"
+increase_backoff() {
+  backoff=$((backoff * 2))
+  if ((backoff > BACKOFF_MAX)); then
+    backoff=$BACKOFF_MAX
+  fi
+}
 
-exec "$BROWSER" \
-  --kiosk \
-  --noerrdialogs \
-  --disable-infobars \
-  --disable-session-crashed-bubble \
-  --no-first-run \
-  --disable-translate \
-  --disable-dev-shm-usage \
-  --autoplay-policy=no-user-gesture-required \
-  --check-for-update-interval=31536000 \
-  --user-data-dir="$PROFILE_DIR" \
-  "$KIOSK_URL"
+BROWSER="$(pick_browser)"
+backoff=$BACKOFF_MIN
+
+while true; do
+  if ! wait_for_server; then
+    echo "Pi-Hub is not answering; retrying in ${backoff}s." >&2
+    sleep "$backoff"
+    increase_backoff
+    continue
+  fi
+
+  started=$(date +%s)
+  set +e
+  "$BROWSER" \
+    --kiosk \
+    --noerrdialogs \
+    --disable-infobars \
+    --disable-session-crashed-bubble \
+    --no-first-run \
+    --disable-translate \
+    --disable-dev-shm-usage \
+    --autoplay-policy=no-user-gesture-required \
+    --check-for-update-interval=31536000 \
+    --user-data-dir="$PROFILE_DIR" \
+    "$KIOSK_URL"
+  status=$?
+  set -e
+  elapsed=$(($(date +%s) - started))
+
+  if [[ "$status" -eq 0 && "$elapsed" -ge "$CLEAN_EXIT_MIN_SECONDS" ]]; then
+    exit 0
+  fi
+
+  echo "Kiosk browser exited (status ${status}, ran ${elapsed}s); relaunching in ${backoff}s." >&2
+  sleep "$backoff"
+  if ((elapsed >= CLEAN_EXIT_MIN_SECONDS)); then
+    backoff=$BACKOFF_MIN
+  else
+    increase_backoff
+  fi
+done

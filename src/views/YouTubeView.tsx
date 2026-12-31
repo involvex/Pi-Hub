@@ -43,7 +43,7 @@ export function YouTubeView() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="pihub-view space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--fg)] md:text-3xl">
@@ -180,7 +180,7 @@ export function YouTubeView() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   <span
-                    className={`absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white backdrop-blur-sm ${
+                    className={`pihub-play-fab absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-white backdrop-blur-sm ${
                       isSelected
                         ? "bg-[var(--accent)]"
                         : "bg-black/70 group-hover:bg-[var(--accent)]"

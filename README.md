@@ -50,6 +50,8 @@ sudo bash scripts/pi/install-kiosk.sh
 
 The installer enables `pi-hub.service` so the Node server starts at boot, and adds a Chromium/Chrome `--kiosk` autostart for labwc and LXDE desktop sessions. It does not change passwords, SSH, or boot firmware settings.
 
+If Chromium crashes, or if the server is still starting, the kiosk launcher waits and opens the browser again. A clean close after the window has been up (Alt+F4) leaves the desktop.
+
 Finish these Pi OS settings if they are not already on:
 
 - `sudo raspi-config` → System Options → Auto Login → Desktop Autologin
