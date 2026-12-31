@@ -37,7 +37,7 @@ export function TorrentsView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="pihub-view space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--fg)] md:text-3xl">
@@ -194,7 +194,7 @@ export function TorrentsView() {
             {filtered.map((t) => (
               <div
                 key={t.id}
-                className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5"
+                className="pihub-file-row flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5"
               >
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">

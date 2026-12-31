@@ -44,12 +44,12 @@ Use npm only. Do not add Bun lockfiles or Bun scripts.
 - `data/` and `pi-media/` are gitignored runtime folders
 - Leave HDMI kiosk with Alt+F4 or Ctrl+Alt+F2
 - `pi-hub-kiosk.sh` relaunches Chromium after a crash or a failed start; Alt+F4 after the window has been up still exits
-- TV density (`html[data-density="tv"]`) uses `pihub-view` hooks on YouTube, Library, Browser, Files, and Remote
+- TV density (`html[data-density="tv"]`) uses `pihub-view` hooks on every app route: Home, YouTube, ARD, Browser, Library, Files, Torrents, Remote, Plugins, and Settings
 - Settings boot/share toggles persist preferences; they do not start OS services
 
 ## Current work
 
-Pi 2B HDMI kiosk: Chromium relaunch after crash, and TV-density media screens. Production Node bundle and Chromium kiosk boot are already in place.
+Pi 2B HDMI kiosk is in place: Chromium relaunch after crash, production Node bundle, and TV density on every app route. Hardware soak on the Pi is still separate from this UI work.
 
 ## Learned preferences
 

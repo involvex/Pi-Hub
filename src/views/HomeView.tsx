@@ -91,7 +91,7 @@ export function HomeView() {
   );
 
   return (
-    <div className="space-y-10">
+    <div className="pihub-view space-y-10">
       {/* Featured Cinema Hero */}
       {hero && (
         <section className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0c0e13] md:rounded-3xl">

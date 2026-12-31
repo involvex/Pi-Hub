@@ -89,7 +89,7 @@ function ToggleRow({
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors focus-ring ${
+        className={`pihub-toggle relative h-8 w-14 shrink-0 rounded-full border transition-colors focus-ring ${
           checked
             ? "border-[var(--accent)] bg-[var(--accent)]"
             : "border-[var(--border)] bg-[var(--surface-elevated)]"
@@ -128,7 +128,7 @@ export function SettingsView() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="pihub-view space-y-8">
       <div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--fg)] md:text-3xl">
           Settings
@@ -361,13 +361,13 @@ export function SettingsView() {
           onChange={(v) => updateSettings({ adBlockerEnabled: v })}
         />
 
-        <form onSubmit={handleAddDomain} className="flex gap-2">
+        <form onSubmit={handleAddDomain} className="flex flex-wrap gap-2">
           <input
             type="text"
             value={domainInput}
             onChange={(e) => setDomainInput(e.target.value)}
             placeholder="Block domain (e.g. ads.example.com)"
-            className="h-11 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 font-mono text-xs text-[var(--fg)] focus-ring"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 font-mono text-xs text-[var(--fg)] focus-ring"
           />
           <button
             type="submit"
@@ -397,7 +397,7 @@ export function SettingsView() {
                     })
                   }
                   aria-label={`Remove ${dom}`}
-                  className="text-[var(--fg-muted)] hover:text-rose-400"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--fg-muted)] hover:bg-[var(--surface-elevated)] hover:text-rose-400 focus-ring"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

@@ -178,6 +178,27 @@ html[data-density="tv"] .pihub-view input[type="range"].pihub-slider {
   min-height: var(--tv-hit);
 }
 
+html[data-density="tv"] .pihub-view button.pihub-toggle,
+html[data-density="tv"] .pihub-view button.h-8.pihub-toggle {
+  min-height: 2.5rem;
+  height: 2.5rem;
+  min-width: 4.75rem;
+  width: 4.75rem;
+}
+
+html[data-density="tv"] .pihub-view button.pihub-toggle > span {
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
+html[data-density="tv"] .pihub-view button.pihub-toggle[aria-checked="false"] > span {
+  transform: translateX(0.35rem);
+}
+
+html[data-density="tv"] .pihub-view button.pihub-toggle[aria-checked="true"] > span {
+  transform: translateX(2.65rem);
+}
+
 html[data-density="tv"] .pihub-view .pihub-play-fab {
   height: 3.25rem;
   width: 3.25rem;
