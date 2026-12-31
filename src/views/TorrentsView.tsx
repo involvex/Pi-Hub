@@ -1,8 +1,50 @@
 import { useState } from "react";
 import { Download, Pause, Play, Plus, Trash2 } from "lucide-react";
-import type { TorrentStatus } from "../types/pihub";
+import type { TorrentItem, TorrentStatus } from "../types/pihub";
 import { usePiHub } from "../context/PiHubContext";
 import { formatBytes, formatRate } from "../utils/format";
+
+const FILTER_TABS = [
+  "all",
+  "queued",
+  "seeding",
+  "paused",
+  "completed",
+] as const;
+
+function isQueuedLike(status: TorrentStatus): boolean {
+  switch (status) {
+    case "queued":
+    case "downloading":
+      return true;
+    case "seeding":
+    case "paused":
+    case "completed":
+      return false;
+    default: {
+      const _exhaustive: never = status;
+      return _exhaustive;
+    }
+  }
+}
+
+function queuedLabel(status: TorrentStatus): string {
+  switch (status) {
+    case "queued":
+    case "downloading":
+      return "queued";
+    case "seeding":
+      return "seeding";
+    case "paused":
+      return "paused";
+    case "completed":
+      return "completed";
+    default: {
+      const _exhaustive: never = status;
+      return _exhaustive;
+    }
+  }
+}
 
 export function TorrentsView() {
   const {
@@ -20,9 +62,11 @@ export function TorrentsView() {
 
   if (!state) return null;
 
-  const filtered = state.torrents.filter(
-    (t) => filter === "all" || t.status === filter,
-  );
+  const filtered = state.torrents.filter((t) => {
+    if (filter === "all") return true;
+    if (filter === "queued") return isQueuedLike(t.status);
+    return t.status === filter;
+  });
   const totalDown = state.torrents.reduce((s, t) => s + t.downloadRateBps, 0);
   const totalUp = state.torrents.reduce((s, t) => s + t.uploadRateBps, 0);
 
@@ -41,11 +85,11 @@ export function TorrentsView() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--fg)] md:text-3xl">
-            Torrent Client
+            Torrent Queue
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
-            Queue magnet links and .torrent transfers directly into your Pi-Hub
-            media folders.
+            Queue magnet links and .torrent files in Pi-Hub. Transfers stay
+            queued until a local engine is attached.
           </p>
         </div>
 
@@ -104,7 +148,7 @@ export function TorrentsView() {
               type="submit"
               className="h-10 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white hover:opacity-90"
             >
-              Queue Transfer
+              Add to Queue
             </button>
           </div>
         </form>
@@ -117,7 +161,7 @@ export function TorrentsView() {
             <span className="text-[var(--fg-muted)]">Download Limit</span>
             <span className="font-mono text-[var(--fg)] tabular-nums">
               {formatRate(state.settings.globalDownloadLimitKbps * 1024)} max ·{" "}
-              {formatRate(totalDown)} active
+              {formatRate(totalDown)} recorded
             </span>
           </div>
           <input
@@ -140,7 +184,7 @@ export function TorrentsView() {
             <span className="text-[var(--fg-muted)]">Upload Limit</span>
             <span className="font-mono text-[var(--fg)] tabular-nums">
               {formatRate(state.settings.globalUploadLimitKbps * 1024)} max ·{" "}
-              {formatRate(totalUp)} active
+              {formatRate(totalUp)} recorded
             </span>
           </div>
           <input
@@ -159,9 +203,7 @@ export function TorrentsView() {
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
-        {(
-          ["all", "downloading", "seeding", "paused", "completed"] as const
-        ).map((tab) => {
+        {FILTER_TABS.map((tab) => {
           const active = filter === tab;
           return (
             <button
@@ -186,89 +228,112 @@ export function TorrentsView() {
           <div className="flex flex-col items-center justify-center p-12 text-center">
             <Download className="h-8 w-8 text-[var(--fg-muted)] opacity-50" />
             <p className="mt-3 text-sm text-[var(--fg-muted)]">
-              No transfers in this view.
+              No torrents in this view.
             </p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {filtered.map((t) => (
-              <div
+              <TorrentRow
                 key={t.id}
-                className="pihub-file-row flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5"
-              >
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="truncate font-display text-base font-semibold text-[var(--fg)]">
-                      {t.name}
-                    </h3>
-                    <span className="font-mono text-xs capitalize text-[var(--fg-muted)] tabular-nums">
-                      {t.status} · {t.progress}%
-                    </span>
-                  </div>
-
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
-                    <div
-                      className={`h-full transition-all ${
-                        t.status === "paused"
-                          ? "bg-[var(--fg-muted)]"
-                          : "bg-[var(--accent)]"
-                      }`}
-                      style={{ width: `${Math.min(100, t.progress)}%` }}
-                    />
-                  </div>
-
-                  <p className="font-mono text-xs text-[var(--fg-muted)] tabular-nums">
-                    {formatBytes(t.downloadedBytes)} /{" "}
-                    {formatBytes(t.sizeBytes)} · /{t.targetFolder} · Seeds{" "}
-                    {t.seeds} · Peers {t.peers} · Ratio {t.ratio.toFixed(2)}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {t.status === "paused" ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateTorrentStatus(
-                          t.id,
-                          t.progress >= 100 ? "seeding" : "downloading",
-                        )
-                      }
-                      aria-label={`Resume ${t.name}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] hover:border-[var(--accent)]"
-                    >
-                      <Play className="h-4 w-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => updateTorrentStatus(t.id, "paused")}
-                      aria-label={`Pause ${t.name}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] hover:border-[var(--accent)]"
-                    >
-                      <Pause className="h-4 w-4" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => deleteTorrent(t.id)}
-                    aria-label={`Remove ${t.name}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] text-[var(--fg-muted)] hover:border-rose-500/40 hover:text-rose-400"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
+                torrent={t}
+                onPause={() => updateTorrentStatus(t.id, "paused")}
+                onResume={() => updateTorrentStatus(t.id, "queued")}
+                onRemove={() => deleteTorrent(t.id)}
+              />
             ))}
           </div>
         )}
       </div>
 
       <p className="text-xs text-[var(--fg-muted)]">
-        On Raspberry Pi OS, connect Pi-Hub&apos;s transfer queue directly to a
-        local Transmission or WebTorrent daemon to bind live BitTorrent peer
-        sockets inside <code className="font-mono">/srv/pi-hub/media</code>.
+        Pi-Hub stores this queue only. Attach a local Transmission or WebTorrent
+        daemon later to bind live BitTorrent peer sockets inside{" "}
+        <code className="font-mono">/srv/pi-hub/media</code>.
       </p>
+    </div>
+  );
+}
+
+function TorrentRow({
+  torrent: t,
+  onPause,
+  onResume,
+  onRemove,
+}: {
+  torrent: TorrentItem;
+  onPause: () => void;
+  onResume: () => void;
+  onRemove: () => void;
+}) {
+  const queued = isQueuedLike(t.status);
+
+  return (
+    <div className="pihub-file-row flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5">
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="truncate font-display text-base font-semibold text-[var(--fg)]">
+            {t.name}
+          </h3>
+          <span className="font-mono text-xs capitalize text-[var(--fg-muted)] tabular-nums">
+            {queued ? "queued" : `${queuedLabel(t.status)} · ${t.progress}%`}
+          </span>
+        </div>
+
+        {queued ? (
+          <p className="text-xs text-[var(--fg-muted)]">
+            Queued in Pi-Hub — no transfer engine attached · /{t.targetFolder}
+          </p>
+        ) : (
+          <>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
+              <div
+                className={`h-full transition-all ${
+                  t.status === "paused"
+                    ? "bg-[var(--fg-muted)]"
+                    : "bg-[var(--accent)]"
+                }`}
+                style={{ width: `${Math.min(100, t.progress)}%` }}
+              />
+            </div>
+            <p className="font-mono text-xs text-[var(--fg-muted)] tabular-nums">
+              {formatBytes(t.downloadedBytes)} / {formatBytes(t.sizeBytes)} · /
+              {t.targetFolder} · Seeds {t.seeds} · Peers {t.peers} · Ratio{" "}
+              {t.ratio.toFixed(2)}
+            </p>
+          </>
+        )}
+      </div>
+
+      <div className="flex items-center gap-1.5 shrink-0">
+        {queued ? null : t.status === "paused" ? (
+          <button
+            type="button"
+            onClick={onResume}
+            aria-label={`Resume ${t.name}`}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] hover:border-[var(--accent)]"
+          >
+            <Play className="h-4 w-4" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onPause}
+            aria-label={`Pause ${t.name}`}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--fg)] hover:border-[var(--accent)]"
+          >
+            <Pause className="h-4 w-4" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${t.name}`}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] text-[var(--fg-muted)] hover:border-rose-500/40 hover:text-rose-400"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 }

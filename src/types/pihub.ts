@@ -99,7 +99,8 @@ export interface ShareConfig {
   sharedFolders: string[];
 }
 
-export type TorrentStatus = "downloading" | "seeding" | "paused" | "completed";
+export type TorrentStatus =
+  "queued" | "downloading" | "seeding" | "paused" | "completed";
 
 export interface TorrentItem {
   id: string;

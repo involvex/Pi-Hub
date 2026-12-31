@@ -46,6 +46,7 @@ Use npm only. Do not add Bun lockfiles or Bun scripts.
 - `pi-hub-kiosk.sh` relaunches Chromium after a crash or a failed start; Alt+F4 after the window has been up still exits
 - TV density (`html[data-density="tv"]`) uses `pihub-view` hooks on every app route: Home, YouTube, ARD, Browser, Library, Files, Torrents, Remote, Plugins, and Settings
 - Settings boot/share toggles persist preferences; they do not start OS services
+- Torrent queue items stay `queued` with zeroed live counters; persisted `downloading` rows migrate on load
 
 ## Current work
 

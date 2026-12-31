@@ -31,6 +31,9 @@ YouTube embed + HTTPS PWA work from the commits below.
 
 - Restored YouTube embed playback and replaced unavailable demo queue videos
   (`jfKfPfyJRdk`, `ysz5S6PUM-U`, `xRPjKQtRXR8`) on load
+- Torrent queue items now stay `queued` with zeroed live counters; persisted
+  `downloading` rows migrate on load instead of showing invented peers, seeds,
+  or fake transfer progress
 
 ### Changed
 

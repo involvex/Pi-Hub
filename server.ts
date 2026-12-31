@@ -451,7 +451,9 @@ const STALE_YOUTUBE_IDS: Record<
   },
 };
 
-function replaceStaleYouTubeId(youtubeId: string | undefined): string | undefined {
+function replaceStaleYouTubeId(
+  youtubeId: string | undefined,
+): string | undefined {
   if (!youtubeId) return youtubeId;
   return STALE_YOUTUBE_IDS[youtubeId]?.youtubeId ?? youtubeId;
 }
@@ -474,7 +476,8 @@ function migrateStaleYouTubeEntries(next: PiHubState): boolean {
   next.continueWatching = next.continueWatching.map((item) => {
     const currentId = item.youtubeId;
     const replacementId = replaceStaleYouTubeId(currentId);
-    if (!currentId || !replacementId || replacementId === currentId) return item;
+    if (!currentId || !replacementId || replacementId === currentId)
+      return item;
     const replacement = STALE_YOUTUBE_IDS[currentId];
     changed = true;
     return {
@@ -485,6 +488,23 @@ function migrateStaleYouTubeEntries(next: PiHubState): boolean {
       channel: replacement?.channel ?? item.channel,
       duration: replacement?.duration ?? item.duration,
       coverUrl: `https://i.ytimg.com/vi/${replacementId}/hqdefault.jpg`,
+    };
+  });
+  return changed;
+}
+
+function migrateQueuedTorrents(next: PiHubState): boolean {
+  let changed = false;
+  next.torrents = next.torrents.map((item) => {
+    if (item.status !== "downloading") return item;
+    changed = true;
+    return {
+      ...item,
+      status: "queued",
+      downloadRateBps: 0,
+      uploadRateBps: 0,
+      peers: 0,
+      seeds: 0,
     };
   });
   return changed;
@@ -516,7 +536,9 @@ async function loadState() {
         : defaults.plugins,
       adBlockStats: parsed.adBlockStats ?? defaults.adBlockStats,
     };
-    if (migrateStaleYouTubeEntries(state)) {
+    const migratedYouTube = migrateStaleYouTubeEntries(state);
+    const migratedTorrents = migrateQueuedTorrents(state);
+    if (migratedYouTube || migratedTorrents) {
       await saveState();
     }
   } catch {
@@ -2003,14 +2025,14 @@ async function startServer() {
       id: `tor-${crypto.randomUUID().slice(0, 8)}`,
       name: (derivedName || "Queued Torrent Transfer").slice(0, 140),
       source: trimmedSource.slice(0, 1000),
-      status: "downloading",
+      status: "queued",
       progress: 0,
       sizeBytes,
       downloadedBytes: 0,
       downloadRateBps: 0,
       uploadRateBps: 0,
-      peers: 12,
-      seeds: 34,
+      peers: 0,
+      seeds: 0,
       ratio: 0,
       targetFolder: sanitizeFilename(targetFolder || "Downloads"),
       addedAt: new Date().toISOString(),
@@ -2027,15 +2049,22 @@ async function startServer() {
       return;
     }
     const current = state.torrents[idx];
-    const nextStatus = req.body?.status as TorrentItem["status"] | undefined;
+    const requestedStatus = req.body?.status as
+      TorrentItem["status"] | undefined;
+    const nextStatus =
+      requestedStatus === "downloading" ? "queued" : requestedStatus;
     if (
       nextStatus &&
-      ["downloading", "seeding", "paused", "completed"].includes(nextStatus)
+      ["queued", "seeding", "paused", "completed"].includes(nextStatus)
     ) {
       current.status = nextStatus;
-      if (nextStatus === "paused") {
+      if (nextStatus === "queued" || nextStatus === "paused") {
         current.downloadRateBps = 0;
         current.uploadRateBps = 0;
+      }
+      if (nextStatus === "queued") {
+        current.peers = 0;
+        current.seeds = 0;
       }
     }
     await saveState();
